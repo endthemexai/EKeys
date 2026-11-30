@@ -1,0 +1,6 @@
+/* 聚合样式：设计 token → 基础组件 → 配置页 → 应用外壳 */
+@import "./tokens.css";
+@import "./buttons.css";
+@import "./animations.css";
+@import "./pages/config.css";
+@import "./app.css";

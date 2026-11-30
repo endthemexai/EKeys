@@ -1,0 +1,59 @@
+/* =====================================================================
+   EKeysWeb — Buttons
+   ===================================================================== */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 24px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--fg);
+  transition: all 0.15s ease;
+}
+.btn:hover {
+  background: var(--fg);
+  color: var(--bg);
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.btn:disabled:hover {
+  background: var(--bg);
+  color: var(--fg);
+}
+.btn--primary {
+  background: var(--fg);
+  color: var(--bg);
+}
+.btn--primary:hover {
+  background: var(--accent-solid);
+  color: var(--on-accent-solid);
+  border-color: var(--accent-solid);
+}
+.btn--primary:disabled:hover {
+  background: var(--fg);
+  border-color: var(--border);
+  color: var(--bg);
+}
+.btn--ghost {
+  background: transparent;
+}
+.btn--danger {
+  background: var(--accent-solid);
+  border-color: var(--accent-solid);
+  color: var(--on-accent-solid);
+}
+.btn--danger:hover {
+  background: var(--fg);
+  border-color: var(--fg);
+  color: var(--bg);
+}

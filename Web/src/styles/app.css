@@ -1,0 +1,577 @@
+/* =====================================================================
+   EKeys 配置台 — 应用外壳（Header / Tabs / Footer）与少量补充样式
+   复用 tokens.css / buttons.css / pages/config.css 的面板样式。
+   ===================================================================== */
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---- Header -------------------------------------------------------- */
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.app-header__inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 12px var(--gutter);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.app-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--fg);
+}
+
+.app-brand__mark {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  border-radius: var(--radius);
+  color: var(--on-accent-bright, #0a0a0a);
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+
+.app-brand__text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+
+.app-brand__name {
+  font-family: var(--font-display);
+  font-size: 22px;
+  letter-spacing: 0.06em;
+}
+
+.app-brand__sub {
+  margin-top: 4px;
+  font-size: 9px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+
+.app-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border: 1px solid var(--status-idle-border);
+  border-radius: var(--radius-pill);
+  background: var(--status-idle-bg);
+  color: var(--status-idle-fg);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.app-status__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.app-status--ok {
+  border-color: var(--status-ok-border);
+  background: var(--status-ok-bg);
+  color: var(--status-ok-fg);
+}
+
+.app-status--busy {
+  border-color: var(--status-busy-border);
+  background: var(--status-busy-bg);
+  color: var(--status-busy-fg);
+}
+
+.app-status--busy .app-status__dot {
+  animation: appPulse 1s ease-in-out infinite;
+}
+
+.app-status--err {
+  border-color: var(--status-err-border);
+  background: var(--status-err-bg);
+  color: var(--status-err-fg);
+}
+
+@keyframes appPulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.app-header__actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.app-header__actions .btn {
+  padding: 8px 14px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+
+.app-icon-btn {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.app-icon-btn:hover {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+/* ---- Main / tabs --------------------------------------------------- */
+
+.app-main {
+  flex: 1 1 auto;
+  width: 100%;
+}
+
+.app-tabs {
+  position: sticky;
+  top: 59px;
+  z-index: 40;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border-1);
+}
+
+.app-tabs__inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 10px var(--gutter);
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+}
+
+.app-tabs .config-tabs__item {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+/* app.css 在 config.css 之后加载，上面这条同优先级规则会把 is-active 的
+   实心橙底覆盖成透明，只剩白色文字 —— 浅色主题下就变成白字压浅底。
+   这里显式恢复选中态的背景与文字色。 */
+.app-tabs .config-tabs__item.is-active {
+  background: var(--accent-solid, var(--accent-text, #cf2f00));
+  color: var(--on-accent-solid, #fff);
+}
+
+/* ---- Footer -------------------------------------------------------- */
+
+.app-footer {
+  border-top: 1px solid var(--border-1);
+  margin-top: 40px;
+}
+
+.app-footer__inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 18px var(--gutter);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+
+.app-footer a {
+  color: var(--fg);
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.app-footer a:hover {
+  color: var(--accent-text);
+  border-color: var(--accent);
+}
+
+/* ---- 通用补充 ------------------------------------------------------ */
+
+.app-note {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  color: var(--fg);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.app-note--warn {
+  border-left-color: var(--warn-fg);
+  background: color-mix(in srgb, var(--warn-fg) 10%, transparent);
+}
+
+.app-empty {
+  padding: 24px 0;
+  text-align: center;
+  color: var(--fg-muted);
+  font-size: 13px;
+}
+
+.app-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.app-actions .btn {
+  padding: 8px 14px;
+  font-size: 11px;
+}
+
+.app-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.app-input,
+.app-textarea,
+.app-select {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.app-input:focus,
+.app-textarea:focus,
+.app-select:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.app-textarea {
+  min-height: 76px;
+  resize: vertical;
+}
+
+.app-kv {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px 20px;
+  margin: 0;
+}
+
+.app-kv > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.app-kv dt {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+
+.app-kv dd {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  word-break: break-word;
+}
+
+/* ---- Keymap 补充 --------------------------------------------------- */
+
+.keymap-key__fun {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 1px 4px;
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--on-accent-bright, #0a0a0a);
+  background: var(--accent);
+  border-radius: 4px;
+  letter-spacing: 0.04em;
+}
+
+/* 通道 Tab：去掉灰色底槽，改用文字 + 下划线高亮 */
+.keymap-channel-tabs {
+  margin: 0 0 14px;
+  padding: 0;
+  gap: 2px;
+  width: 100%;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--border-1);
+  border-radius: var(--radius);
+  flex-wrap: nowrap;
+}
+
+.keymap-channel-tabs .config-tabs__item {
+  padding: 6px 12px;
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--fg-muted);
+  box-shadow: none;
+}
+
+.keymap-channel-tabs .config-tabs__item:hover {
+  background: transparent;
+  color: var(--fg);
+}
+
+.keymap-channel-tabs .config-tabs__item.is-active {
+  background: transparent;
+  color: var(--accent-text, var(--accent));
+  border-bottom-color: var(--accent);
+  box-shadow: none;
+}
+
+.keymap-editor__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.keymap-editor__stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.keymap-editor__label {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+  white-space: nowrap;
+}
+
+/* 输入框占满剩余宽度，追加按键下拉固定为紧凑宽度 */
+.keymap-editor__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 116px;
+  gap: 8px;
+  align-items: center;
+}
+
+.keymap-macro-row {
+  display: grid;
+  grid-template-columns: 24px 112px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-sm);
+}
+
+.keymap-macro-row__index {
+  font-size: 11px;
+  color: var(--fg-muted);
+  text-align: center;
+}
+
+.keymap-macro-row input[type="number"] {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--border-1);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.keymap-macro-row select {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--border-1);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.keymap-macro-row__remove {
+  padding: 4px 8px;
+  border: 1px solid var(--border-1);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--fg-muted);
+  font-size: 12px;
+}
+
+.keymap-macro-row__remove:hover {
+  color: var(--status-err-fg);
+}
+
+.keymap-profile__icon-preview {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  font-size: 16px;
+  overflow: hidden;
+}
+
+.keymap-profile__icon-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+/* ---- 音效补充 ------------------------------------------------------ */
+
+.audio-upload {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.audio-upload input[type="file"] {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--fg-muted);
+  max-width: 100%;
+}
+
+.audio-upload input[type="file"]::file-selector-button {
+  border-radius: 6px;
+}
+
+.audio-pads__bind {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.audio-pads__bind select {
+  min-width: 160px;
+  padding: 6px 8px;
+  border: 1px solid var(--border-1);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+/* ---- 日志补充 ------------------------------------------------------ */
+
+.log-list {
+  padding: 0;
+}
+
+.log-row {
+  padding: 6px 12px;
+}
+
+.log-toolbar__search input {
+  width: 100%;
+}
+
+/* ---- 固件补充 ------------------------------------------------------ */
+
+.ota-local-note {
+  font-size: 12px;
+  color: var(--fg-muted);
+  line-height: 1.6;
+}
+
+.firmware-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+/* ---- 响应式 -------------------------------------------------------- */
+
+@media (max-width: 720px) {
+  .app-header__inner {
+    gap: 10px;
+  }
+
+  .app-brand__sub {
+    display: none;
+  }
+
+  .app-header__actions {
+    margin-left: 0;
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .app-tabs {
+    position: static;
+  }
+
+  .keymap-grid-wrap {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .keymap-macro-row {
+    grid-template-columns: 24px minmax(0, 1fr) minmax(0, 80px) auto;
+  }
+}

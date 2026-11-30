@@ -1,0 +1,344 @@
+/* =====================================================================
+   EKeysWeb — Design tokens, fonts, reset, layout primitives
+   Imported first on every page.
+   ===================================================================== */
+
+/* Web fonts are now loaded via <link rel="preload"> + stylesheet in HTML
+   to avoid the FOIT/FOUT font-swap jitter when navigating between pages. */
+
+/* Hide any element that has data-i18n until the runtime marks the document
+   ready. This prevents a flash of the English fallback text on first paint
+   when the stored language is Chinese. We use visibility (not display) so
+   the elements still occupy space and the layout doesn't shift when JS
+   swaps them in. */
+:root:not([data-lang-ready="true"]) [data-i18n] {
+  visibility: hidden;
+}
+
+/* Fallback @font-face overrides — align the local fallback metrics to the
+   Google fonts we ship, so swapping from fallback -> real font causes the
+   smallest possible layout shift in headings + body copy. */
+@font-face {
+  font-family: "Inter Fallback";
+  src: local("Arial");
+  size-adjust: 107%;
+  ascent-override: 90%;
+}
+@font-face {
+  font-family: "JetBrains Mono Fallback";
+  src: local("Consolas");
+  size-adjust: 95%;
+  ascent-override: 95%;
+}
+@font-face {
+  font-family: "Bebas Neue Fallback";
+  src: local("Impact");
+  size-adjust: 95%;
+  ascent-override: 95%;
+  letter-spacing: -0.04em;
+}
+
+/* ---- Design Tokens ------------------------------------------------- */
+:root {
+  color-scheme: light;
+  /* type */
+  --font-mono:
+    "JetBrains Mono", ui-monospace, "SF Mono", Consolas, "Noto Sans SC",
+    sans-serif;
+  --font-sans:
+    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC",
+    "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-display: "Bebas Neue", "JetBrains Mono", "Noto Sans SC", sans-serif;
+  /* 中文栈：网络字体 Noto Sans SC（= 思源黑体）优先，保证全平台渲染一致；
+     网络字体加载失败时回退系统中文（PingFang SC / 微软雅黑）。 */
+  --font-zh:
+    "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+    "Source Han Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+
+  /* light theme (default) */
+  --bg: #f4f3ee;
+  --bg-elev: #ffffff;
+  --bg-invert: #0a0a0a;
+  --fg: #0a0a0a;
+  --fg-muted: #5b5b58;
+  /* 10–11px 的编号 / 标签也用它，浅色底上必须比 --fg-muted 更暗一点才看得清
+     （#8c8c88 在白底上对比度仅 ~2.7:1）。 */
+  --fg-faint: #6b6b66;
+  --border: #0a0a0a;
+  --border-soft: #d8d6cf;
+  --accent: #ff3b00;
+  --accent-soft: #ffece5;
+  /* 品牌橙 #ff3b00 在白底上只有 ~3.5:1，只适合大字号或图形；
+     10–13px 的文字改用加深版本，保证可读性。 */
+  --accent-text: #cf2f00;
+  /* 实心强调色控件（Tab / 方案按钮 / 主按钮）统一走这两个 token：
+     浅色主题用加深橙承载白字；暗色主题亮橙同样承载白字。 */
+  --accent-solid: #cf2f00;
+  --on-accent-solid: #ffffff;
+  /* 亮橙 --accent 上的文字 / 图标：两套主题都用近黑色，对比度 ≥ 6:1 */
+  --on-accent-bright: #0a0a0a;
+  --grid: rgba(10, 10, 10, 0.06);
+
+  /* ---- App / 配置页语义色（浅色）------------------------------------
+     配置页的面板同时支持明暗两套主题，这里给出浅色主题的语义 token：
+     浅底 + 深字。不要沿用暗色主题的 rgba(255,255,255,…) 叠层或
+     #9aa3b2/#fcd34d/#6ee7b7 这类暗底专用色，否则在白底上几乎不可读。 */
+  --surface-1: #ffffff;
+  --surface-2: #f6f5f0;
+  --surface-3: #ecebe4;
+  --border-1: rgba(10, 10, 10, 0.16);
+  --border-2: rgba(10, 10, 10, 0.3);
+  --divider: rgba(10, 10, 10, 0.08);
+  --hover-bg: rgba(10, 10, 10, 0.05);
+  --text-muted: #57574f;
+
+  /* 连接状态：idle / busy / ok / error */
+  --status-idle-fg: #4b5058;
+  --status-idle-bg: rgba(75, 80, 88, 0.08);
+  --status-idle-border: rgba(75, 80, 88, 0.28);
+  --status-busy-fg: #8a5300;
+  --status-busy-bg: rgba(217, 119, 6, 0.12);
+  --status-busy-border: rgba(217, 119, 6, 0.38);
+  --status-ok-fg: #14663b;
+  --status-ok-bg: rgba(22, 163, 74, 0.1);
+  --status-ok-border: rgba(22, 163, 74, 0.34);
+  --status-err-fg: #9b1c1c;
+  --status-err-title: #7f1d1d;
+  --status-err-bg: rgba(220, 38, 38, 0.08);
+  --status-err-border: rgba(220, 38, 38, 0.3);
+  --status-err-icon-bg: rgba(220, 38, 38, 0.12);
+  --warn-fg: #8a5300;
+  --ok-fg: #14663b;
+
+  /* 日志通道 */
+  --log-tx: #1d4ed8;
+  --log-rx: #15803d;
+  --log-firmware: #4b5563;
+  --log-app: #b45309;
+
+  /* terminal-style code block (light theme = dark terminal) */
+  --code-bg: #0a0a0a;
+  --code-fg: #f4f3ee;
+  --code-border: #0a0a0a;
+  --code-border-soft: #2a2a2a;
+  --code-muted: #6e6e6a;
+  --code-line-hover: rgba(255, 255, 255, 0.05);
+  --code-dot-red: #ff5f56;
+  --code-dot-yellow: #ffbd2e;
+  --code-dot-green: #27c93f;
+  --code-prompt: #ff7a4d;
+
+  /* 全站组件统一圆角：卡片 / 按钮 / 输入框 / 标签统一走这个 token，
+     不再出现直角边框组件。 */
+  --radius: 10px;
+  --radius-sm: 8px;
+  --radius-pill: 999px;
+  --max-w: 1280px;
+  --gutter: 24px;
+  --header-h: 64px;
+
+  /* Prototype page — 3D 模型外壳所在的背景层,
+   * 主站与原型页共用 design tokens,这里只对几个非常规色单独覆盖。 */
+  --proto-bg-inner: #ffffff;
+  --proto-bg-outer: #e8e6df;
+  --proto-hint: rgba(60, 70, 80, 0.55);
+}
+
+[data-theme="dark"] {
+  /* 告知浏览器原生控件（select 弹层等）使用暗色渲染，
+     否则 optgroup 分组头仍是白色背景 */
+  color-scheme: dark;
+  --bg: #0a0a0a;
+  --bg-elev: #141414;
+  --bg-invert: #f4f3ee;
+  --fg: #f4f3ee;
+  --fg-muted: #9c9c98;
+  --fg-faint: #5b5b58;
+  --border: #f4f3ee;
+  --border-soft: #2a2a2a;
+  --accent: #ff5722;
+  --accent-soft: #2a1407;
+  --accent-text: var(--accent);
+  /* 实心强调色控件（Tab / 方案按钮 / 主按钮）统一走这两个 token：
+     浅色主题用加深橙承载白字；暗色主题亮橙承载白字，
+     避免在暗色界面里出现黑色文字（用户偏好：选中态不用黑字）。 */
+  --accent-solid: var(--accent);
+  --on-accent-solid: #ffffff;
+  --grid: rgba(244, 243, 238, 0.05);
+
+  /* ---- App / 配置页语义色（暗色）：保持原有暗底配色不变 ---- */
+  --surface-1: rgba(255, 255, 255, 0.04);
+  --surface-2: rgba(255, 255, 255, 0.02);
+  --surface-3: rgba(255, 255, 255, 0.06);
+  --border-1: rgba(255, 255, 255, 0.08);
+  --border-2: rgba(255, 255, 255, 0.24);
+  --divider: rgba(255, 255, 255, 0.05);
+  --hover-bg: rgba(255, 255, 255, 0.04);
+  --text-muted: #9aa3b2;
+
+  --status-idle-fg: #9aa3b2;
+  --status-idle-bg: rgba(154, 163, 178, 0.08);
+  --status-idle-border: rgba(154, 163, 178, 0.24);
+  --status-busy-fg: #fcd34d;
+  --status-busy-bg: rgba(252, 211, 77, 0.1);
+  --status-busy-border: rgba(252, 211, 77, 0.36);
+  --status-ok-fg: #6ee7b7;
+  --status-ok-bg: rgba(110, 231, 183, 0.1);
+  --status-ok-border: rgba(110, 231, 183, 0.4);
+  --status-err-fg: #fecaca;
+  --status-err-title: #fee2e2;
+  --status-err-bg: rgba(248, 113, 113, 0.12);
+  --status-err-border: rgba(248, 113, 113, 0.4);
+  --status-err-icon-bg: rgba(248, 113, 113, 0.22);
+  --warn-fg: #fcd34d;
+  --ok-fg: #6ee7b7;
+
+  --log-tx: #60a5fa;
+  --log-rx: #4ade80;
+  --log-firmware: #d1d5db;
+  --log-app: #fcd34d;
+
+  /* terminal-style code block (dark theme keeps a dark terminal —
+     slightly lifted from --bg so it reads as a distinct surface) */
+  --code-bg: #141414;
+  --code-fg: #f4f3ee;
+  --code-border: #2a2a2a;
+  --code-border-soft: #2a2a2a;
+  --code-muted: #6e6e6a;
+  --code-line-hover: rgba(255, 255, 255, 0.05);
+  --code-dot-red: #ff5f56;
+  --code-dot-yellow: #ffbd2e;
+  --code-dot-green: #27c93f;
+  --code-prompt: #ff7a4d;
+
+  /* Prototype page 暗色版本 — 与主站 --bg 同调 */
+  --proto-bg-inner: #1a1e24;
+  --proto-bg-outer: #0a0c0f;
+  --proto-hint: rgba(160, 180, 200, 0.4);
+}
+
+/* ---- Reset --------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+html {
+  scroll-behavior: smooth;
+  /* Sticky header offset so anchor links (#overview etc.) don't sit under it. */
+  scroll-padding-top: calc(var(--header-h) + 16px);
+}
+body {
+  font-family: var(--font-mono);
+  background: var(--bg);
+  color: var(--fg);
+  line-height: 1.5;
+  text-rendering: optimizeLegibility;
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-position: -1px -1px;
+  transition:
+    background 0.3s ease,
+    color 0.3s ease;
+}
+
+/* 不再全局设置 -webkit-font-smoothing。
+   原因：在 Windows + 浅色背景 + 中文字体（PingFang SC / 微软雅黑）
+   场景下，强制 antialiased 会关闭次像素抗锯齿，导致中文字符明显发虚。
+   让浏览器使用各自平台默认的字体平滑策略：
+   - macOS/iOS 默认 subpixel-antialiased
+   - Windows 默认 subpixel-antialiased（ClearType）
+   - Linux 多数为灰度
+   现代中文字体（PingFang / 微软雅黑 / Noto Sans SC）自带完善的 hinting，
+   默认渲染就已经足够清晰。 */
+
+/* 中文语言下，body 使用中文无衬线字体栈（PingFang SC / 微软雅黑 / Noto Sans SC），
+   这些字体的 400 字重在浅色背景下清晰不发虚。 */
+:root[lang="zh-CN"] body {
+  font-family: var(--font-zh);
+}
+
+/* 中文语言下：所有显式声明 font-mono 的元素（包括按钮、ticker、页脚、
+   header nav、表格正文、docs 段落等）也注入中文栈，避免中文字符回退到
+   JetBrains Mono 之后落到浏览器默认等宽中文字体导致发虚。
+   栈顺序保证：英文/数字仍由 JetBrains Mono 渲染（靠前的中文字体不含西文
+   字形或回退优先级），中文则由 PingFang SC / 微软雅黑等系统中文渲染。 */
+:root[lang="zh-CN"] {
+  --font-mono:
+    "JetBrains Mono", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Source Han Sans SC", ui-monospace, "SF Mono", Consolas,
+    monospace;
+}
+img {
+  max-width: 100%;
+  display: block;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+/* Native <select> dropdown options inherit the OS/browser default styling
+   for the popup list, which is typically a light background. In dark theme
+   that combines with our white --fg text and renders white-on-white.
+   Force option backgrounds and colors to follow our tokens so the popup
+   stays readable regardless of OS theme. */
+option {
+  background: var(--bg-elev);
+  color: var(--fg);
+}
+optgroup {
+  background: var(--bg-elev);
+  color: var(--fg-muted);
+}
+optgroup option {
+  background: var(--bg-elev);
+  color: var(--fg);
+}
+::selection {
+  background: var(--accent);
+  color: var(--on-accent-bright);
+}
+
+/* ---- Layout primitives -------------------------------------------- */
+.container {
+  width: 100%;
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+.section {
+  padding: 96px 0;
+  position: relative;
+}
+.section--tight {
+  padding: 56px 0;
+}
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.eyebrow::before {
+  content: "";
+  width: 24px;
+  height: 1px;
+  background: var(--fg);
+}

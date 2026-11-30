@@ -8,36 +8,37 @@
 [![Framework](https://img.shields.io/badge/framework-Arduino-00979D.svg)](https://www.arduino.cc/)
 [![LVGL](https://img.shields.io/badge/LVGL-8.3.11-green.svg)](https://lvgl.io/)
 [![C++](https://img.shields.io/badge/language-C%2B%2B17-00599C.svg)](https://isocpp.org/)
+[![React](https://img.shields.io/badge/Web%20Configurator-React%2018-61DAFB.svg)](https://react.dev/)
 
-基于 **ESP32-S3-WROOM-1 (N16R8)** 的多功能宏键盘固件工程：11 键矩阵 + EC11 旋钮 + SPI LCD + WS2812B 灯带，支持 USB HID / BLE 双键盘、LVGL 图形界面、Wi-Fi 配网与桌面 App 双向联动。
+基于 **ESP32-S3-WROOM-1 (N16R8)** 的多功能宏键盘工程：11 键矩阵 + EC11 旋钮 + SPI LCD + WS2812B 灯带，支持 USB HID / BLE 双键盘、LVGL 图形界面、Wi-Fi 配网与桌面 App 双向联动；配套 **Web 配置台**（Web Serial），浏览器直连设备即可完成键映射、灯效、音频与固件升级配置。
 
 > 本项目基于 [ZhiFun/FunModularKeyboard](https://github.com/ZhiFun/FunModularKeyboard)（AGPL-3.0）修改而来，以 **AGPL-3.0** 发布。许可证全文与衍生声明见文末 [许可证](#许可证) 章节。
 
----
+***
 
 ## 1. 项目概览
 
 EKeys 是一块面向桌面 / 平板场景的键盘主控：既可以当普通 HID 键盘使用，也可以通过 Wi-Fi / USB 与桌面 App（`EKeysApp`）通信，在 8 套 Profile 中一键切换键映射、灯光、主题，并在屏幕上显示 PC 状态。
 
-固件主流程、LVGL 界面、网络协议与 OTA 已可用，项目处于持续迭代阶段。各模块细节见 [Firmware/README.md](Firmware/README.md)。
+固件主流程、LVGL 界面、网络协议与 OTA 已可用，项目处于持续迭代阶段。固件各模块细节见 [Firmware/README.md](Firmware/README.md)，Web 配置台介绍见 [第 7 节](#7-web-配置台)。
 
----
+***
 
 ## 2. 硬件规格
 
-| 项目     | 规格                                                                    |
-| -------- | ----------------------------------------------------------------------- |
-| 主控     | ESP32-S3-WROOM-1 N16R8（16MB Flash / 8MB OPI PSRAM）                    |
-| 输入     | 3×4 矩阵共 11 键；EC11 旋钮（仅 UI 导航，不进 HID 映射）                |
+| 项目   | 规格                                                 |
+| ---- | -------------------------------------------------- |
+| 主控   | ESP32-S3-WROOM-1 N16R8（16MB Flash / 8MB OPI PSRAM） |
+| 输入   | 3×4 矩阵共 11 键；EC11 旋钮（仅 UI 导航，不进 HID 映射）            |
 | 扩展输入 | I2C 外挂模块：ModA `0x06`（旋钮 + 滑动电位器）、ModB `0x08`（机械旋钮） |
-| 显示     | SPI LCD NV3007，428×142，Arduino_GFX 驱动                               |
-| 灯光     | WS2812B ×11                                                             |
-| 音频     | I2S：MAX98357 功放 + ICS43434 麦克风                                    |
-| 触屏     | **无**（UI 仅由旋钮 + 矩阵键操作，触屏按钮为预留扩展）                  |
+| 显示   | SPI LCD NV3007，428×142，Arduino\_GFX 驱动             |
+| 灯光   | WS2812B ×11                                        |
+| 音频   | I2S：MAX98357 功放 + ICS43434 麦克风                     |
+| 触屏   | **无**（UI 仅由旋钮 + 矩阵键操作，触屏按钮为预留扩展）                   |
 
 引脚定义见 [Firmware/PINOUT.md](Firmware/PINOUT.md)。
 
----
+***
 
 ## 3. 主要功能
 
@@ -50,32 +51,32 @@ EKeys 是一块面向桌面 / 平板场景的键盘主控：既可以当普通 H
 - **升级**：HTTP 流式 OTA + MD5 校验，失败不覆盖原固件
 - **任务模型**：`MainTask`(Core 1) + `DisplayTask`(Core 0)，消息队列通信
 
----
+***
 
 ## 4. 技术栈
 
 - 构建：PlatformIO + Arduino 框架（`espressif32@6.8.0`）、`gnu++17`
-- Flash：16MB，**DIO @80MHz**（本板 QIO 读数不可靠，勿改）；PSRAM：8MB OPI
+- Flash：16MB，**DIO @80MHz**；PSRAM：8MB OPI
 - 分区：`partitions-16MB.csv`，app 偏移 `0x20000`
 
 第三方组件（版本取自 [Firmware/platformio.ini](Firmware/platformio.ini)）：
 
-| 组件                    | 版本                                   | 用途            |
-| ----------------------- | -------------------------------------- | --------------- |
-| LVGL                    | 8.3.11                                 | 图形界面        |
-| GFX Library for Arduino | 1.6.0                                  | NV3007 LCD 驱动 |
-| SimpleIni               | 4.19                                   | INI 配置读写    |
-| ArduinoJson             | ^7.0.4                                 | JSON 协议       |
-| ESP32Encoder            | ^0.10.2                                | EC11 编码器     |
-| OneButton               | ^2.6.1                                 | 按键识别        |
-| t-vk/ESP32-BLE-Keyboard | `b7aaf9b`                              | BLE HID         |
-| Adafruit NeoPixel       | ^1.11.0                                | WS2812B         |
-| arduinoFFT              | ^2.0.4                                 | 音频频谱        |
-| ESP32-audioI2S          | 2.3.0 fork（源码内置 `Firmware/lib/`） | I2S 音频播放    |
+| 组件                      | 版本                               | 用途            |
+| ----------------------- | -------------------------------- | ------------- |
+| LVGL                    | 8.3.11                           | 图形界面          |
+| GFX Library for Arduino | 1.6.0                            | NV3007 LCD 驱动 |
+| SimpleIni               | 4.19                             | INI 配置读写      |
+| ArduinoJson             | ^7.0.4                           | JSON 协议       |
+| ESP32Encoder            | ^0.10.2                          | EC11 编码器      |
+| OneButton               | ^2.6.1                           | 按键识别          |
+| t-vk/ESP32-BLE-Keyboard | `b7aaf9b`                        | BLE HID       |
+| Adafruit NeoPixel       | ^1.11.0                          | WS2812B       |
+| arduinoFFT              | ^2.0.4                           | 音频频谱          |
+| ESP32-audioI2S          | 2.3.0 fork（源码内置 `Firmware/lib/`） | I2S 音频播放      |
 
 各组件分别遵循其自身许可，使用时以对应仓库的 LICENSE 为准。
 
----
+***
 
 ## 5. 目录结构
 
@@ -83,7 +84,7 @@ EKeys 是一块面向桌面 / 平板场景的键盘主控：既可以当普通 H
 EKeys/
 ├── LICENSE                     # AGPL-3.0 全文
 ├── README.md                   # 本文件：项目总览与许可信息
-└── Firmware/                   # ESP32-S3 固件工程（PlatformIO）
+├── Firmware/                   # ESP32-S3 固件工程（PlatformIO）
     ├── src/                    # 应用源码
     │   ├── app/                #   AppContext、任务装配
     │   ├── display/  ui/       #   显示驱动 / LVGL 界面
@@ -105,9 +106,21 @@ EKeys/
     ├── desktop-app-protocol.md # 桌面 App 通信协议
     ├── LICENSE                 # AGPL-3.0 全文（随固件目录单独分发时使用）
     └── README.md               # 固件功能详解
+└── Web/                        # Web 配置台（Vite + React + TypeScript）
+    ├── index.html              # 入口页面
+    ├── vite.config.ts          # Vite 构建配置
+    ├── tsconfig.json           # TypeScript 配置
+    └── src/
+        ├── panels/             # 功能页：设置 / 键映射 / 灯效 / 音频 / 固件 / 日志 / 关于
+        ├── components/         # 键映射编辑器、设置控件、确认对话框
+        ├── hooks/              # Web Serial 连接、设备状态与日志管理
+        ├── protocol/           # JSON 行协议编解码（与固件共用一套协议）
+        ├── i18n/                # 中英文文案与语言切换
+        ├── styles/              # 主题变量（深 / 浅色）与样式
+        └── utils/               # 图片等工具函数
 ```
 
----
+***
 
 ## 6. 构建与烧录
 
@@ -129,17 +142,65 @@ pio run -e esp32-s3-wroom-1-n16r8 -t uploadfs
 pio device monitor -b 115200
 ```
 
----
+***
 
-## 7. 文档索引
+## 7. Web 配置台
 
-| 文档                                                                 | 内容                     |
-| -------------------------------------------------------------------- | ------------------------ |
+`Web/` 目录是配套的浏览器端配置台：无需安装桌面 App，用数据线连接键盘后即可在浏览器中完成设备配置。设备通信复用固件的 JSON 行协议（见 [Firmware/desktop-app-protocol.md](Firmware/desktop-app-protocol.md)），通过 **Web Serial API** 直连 USB CDC 串口。
+
+### 7.1 功能
+
+- **设置**：设备信息查看、系统配置读写、8 套 Profile 切换
+- **键映射**：可视化键位编辑器，支持多层（Layer）切换与按键绑定选择
+- **灯效**：灯效模式、颜色与速度配置
+- **音频**：音效文件列表管理与分块上传（Base64 分片传输）
+- **固件**：固件版本查看与 OTA 升级
+- **日志**：设备串口日志实时查看
+- **关于**：项目与协议信息
+
+界面支持中英文切换与深 / 浅色主题，Tab 状态与 URL hash 双向同步，可直达如 `#/keymap` 的页面。
+
+### 7.2 浏览器要求
+
+Web Serial API 目前仅 **Chromium 系浏览器**（Chrome / Edge 89+）支持，且要求 `https://` 或 `localhost` 环境；Firefox / Safari 暂不支持。
+
+### 7.3 技术栈与开发
+
+| 项目       | 说明                          |
+| -------- | --------------------------- |
+| 构建工具     | Vite 5                       |
+| 框架       | React 18 + TypeScript 5      |
+| 设备连接     | Web Serial API（USB CDC）      |
+| 协议       | JSON 行协议，与固件 / 桌面 App 共用     |
+| 国际化 / 主题 | 自研 i18n hook，CSS 变量双主题       |
+
+```bash
+cd EKeys/Web
+
+# 安装依赖
+npm install
+
+# 本地开发（浏览器访问 localhost 即满足 Web Serial 的安全上下文要求）
+npm run dev
+
+# 生产构建
+npm run build
+
+# 本地预览构建产物
+npm run preview
+```
+
+***
+
+## 8. 文档索引
+
+| 文档                                                                   | 内容           |
+| -------------------------------------------------------------------- | ------------ |
 | [Firmware/README.md](Firmware/README.md)                             | 固件功能、模块与开发说明 |
-| [Firmware/PINOUT.md](Firmware/PINOUT.md)                             | 引脚定义与功能对应       |
-| [Firmware/desktop-app-protocol.md](Firmware/desktop-app-protocol.md) | 桌面 App 通信协议        |
+| [Firmware/PINOUT.md](Firmware/PINOUT.md)                             | 引脚定义与功能对应    |
+| [Firmware/desktop-app-protocol.md](Firmware/desktop-app-protocol.md) | 桌面 App 通信协议  |
 
----
+***
 
 ## 致谢
 
@@ -147,7 +208,7 @@ pio device monitor -b 115200
 
 同时也感谢本项目所依赖的开源项目及其维护者：LVGL、GFX Library for Arduino、ESP32-audioI2S、ArduinoJson、SimpleIni、ESP32Encoder、OneButton、ESP32-BLE-Keyboard、Adafruit NeoPixel、arduinoFFT，以及 Arduino-ESP32 / ESP-IDF。
 
----
+***
 
 ## 许可证
 

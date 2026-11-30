@@ -25,6 +25,12 @@ coredump.bin
 **/__pycache__/
 *.py[cod]
 
+# ---- Web 配置台 ----
+Web/node_modules/
+Web/dist/
+Web/.vite/
+Web/*.tsbuildinfo
+
 # ---- 系统文件 ----
 Thumbs.db
 desktop.ini
