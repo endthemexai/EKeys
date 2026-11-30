@@ -1,5 +1,14 @@
 # EKeys
 
+> 仓库地址：<https://github.com/endthemexai/EKeys>
+
+[![License](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
+[![PlatformIO](https://img.shields.io/badge/build-PlatformIO-orange.svg)](https://platformio.org/)
+[![MCU](https://img.shields.io/badge/MCU-ESP32--S3--WROOM--1%20N16R8-red.svg)](https://www.espressif.com/)
+[![Framework](https://img.shields.io/badge/framework-Arduino-00979D.svg)](https://www.arduino.cc/)
+[![LVGL](https://img.shields.io/badge/LVGL-8.3.11-green.svg)](https://lvgl.io/)
+[![C++](https://img.shields.io/badge/language-C%2B%2B17-00599C.svg)](https://isocpp.org/)
+
 基于 **ESP32-S3-WROOM-1 (N16R8)** 的多功能宏键盘固件工程：11 键矩阵 + EC11 旋钮 + SPI LCD + WS2812B 灯带，支持 USB HID / BLE 双键盘、LVGL 图形界面、Wi-Fi 配网与桌面 App 双向联动。
 
 > 本项目基于 [ZhiFun/FunModularKeyboard](https://github.com/ZhiFun/FunModularKeyboard)（AGPL-3.0）修改而来，以 **AGPL-3.0** 发布。许可证全文与衍生声明见文末 [许可证](#许可证) 章节。
@@ -103,7 +112,9 @@ EKeys/
 ## 6. 构建与烧录
 
 ```bash
-cd Firmware
+# 获取源码
+git clone https://github.com/endthemexai/EKeys.git
+cd EKeys/Firmware
 
 # 编译
 pio run -e esp32-s3-wroom-1-n16r8
@@ -144,6 +155,7 @@ pio device monitor -b 115200
 
 ```
 Copyright (C) 2026 EndTheme
+https://github.com/endthemexai/EKeys
 Based on FunModularKeyboard, Copyright (C) 2026 ZhiFun
 https://github.com/ZhiFun/FunModularKeyboard
 

@@ -2,6 +2,8 @@
 
 > 本文按当前固件源码整理，面向需要与 EKeys 通信的桌面 App 开发者。
 >
+> 仓库地址：<https://github.com/endthemexai/EKeys>
+>
 > 固件：ESP32-S3 N16R8（`0.6.0`），协议实现位于 [`src/protocol/`](./src/protocol/)。
 >
 > 文档版本：v0.3（2026-11-30，按当前源码重写）
