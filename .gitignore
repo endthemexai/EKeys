@@ -1,0 +1,33 @@
+# ---- PlatformIO ----
+.pio/
+.pioenvs/
+.piolibdeps/
+compile_commands.json
+
+# ---- 构建/运行产物 ----
+*.bin.bak
+coredump.bin
+.screenshots/
+.tmp/
+*.map
+*.elf
+
+# ---- 编辑器 / IDE ----
+.vscode/
+.idea/
+*.swp
+*.swo
+.clangd.cache/
+.trae/
+
+# ---- 工具缓存 ----
+.workbuddy/
+**/__pycache__/
+*.py[cod]
+
+# ---- 系统文件 ----
+Thumbs.db
+desktop.ini
+.DS_Store
+
+docs/
