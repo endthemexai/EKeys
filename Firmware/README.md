@@ -19,6 +19,10 @@ EKeys 是一个面向 **桌面 / 平板场景** 的多功能宏键盘主控：11
 
 整套固件运行在 ESP32-S3 (N16R8) 上，使用 Arduino + PlatformIO 工具链开发。
 
+![EKeys 实物 · 正面](../Imgs/EKeys.jpg)
+
+![EKeys 实物 · 灯效点亮](../Imgs/EKeys%203.jpg)
+
 ---
 
 ## 2. 核心功能
