@@ -283,12 +283,17 @@ export function KeyBindingPicker({
   const derivedKind: BindingKind = entry
     ? bindingKindOf(entry, channel)
     : "unbound";
-  const kind: BindingKind =
-    kindDraft && kindDraft.slot === slot && kindDraft.channel === channel
-      ? kindDraft.kind
-      : derivedKind;
   const funRole: 0 | 1 | 2 =
     funKey1 === slot ? 1 : funKey2 === slot ? 2 : 0;
+  // FUN 键本体已被固件抑制单击输出，禁止再分配其它功能
+  const funLocked = funRole !== 0;
+  const kind: BindingKind =
+    kindDraft &&
+    kindDraft.slot === slot &&
+    kindDraft.channel === channel &&
+    !funLocked
+      ? kindDraft.kind
+      : derivedKind;
 
   const kindOptions = kinds.map((k) => ({
     value: k,
@@ -301,6 +306,12 @@ export function KeyBindingPicker({
 
   if (!entry) {
     body = <p className="hint">{t("keymap.editor.empty")}</p>;
+  } else if (funLocked) {
+    body = (
+      <p className="hint hint--warn">
+        {t("keymap.fun.locked").replace("{side}", String(funRole))}
+      </p>
+    );
   } else {
     const fields = channelFields(channel);
     const normalField = fields.normal;
@@ -559,7 +570,7 @@ export function KeyBindingPicker({
     }
   }
 
-  const issues = entry ? validateKeyEntry(entry) : [];
+  const issues = entry && !funLocked ? validateKeyEntry(entry) : [];
 
   return (
     <section className="keymap-picker card">
@@ -573,11 +584,11 @@ export function KeyBindingPicker({
         value={kind}
         options={kindOptions}
         onChange={(next) => {
-          if (!entry || next === kind) return;
+          if (!entry || funLocked || next === kind) return;
           setKindDraft({ slot, channel, kind: next });
           onChange(bindingKindPatch(entry, channel, next));
         }}
-        disabled={disabled}
+        disabled={disabled || funLocked}
       />
 
       {body}
