@@ -2,7 +2,7 @@
 
 > 本文按当前固件源码整理，面向需要与 EKeys 通信的桌面 App 开发者。
 >
-> 仓库地址：<https://github.com/endthemexai/EKeys>
+> 仓库地址：<https://github.com/endthemexai/EKeys> ｜ Gitee 镜像：<https://gitee.com/EndTheme/EKeys>
 >
 > 固件：ESP32-S3 N16R8（`0.6.0`），协议实现位于 [`src/protocol/`](./src/protocol/)。
 >
@@ -32,7 +32,7 @@
 一条消息 = 一行 UTF-8 JSON + 换行符 \n
 ```
 
-命令 ID 范围为 `0x01~0x17`，枚举见 [SerialProtocol.h](./src/protocol/SerialProtocol.h#L24-L48)，由 [registration.cpp](./src/protocol/registration.cpp#L25-L38) 统一注册。
+命令 ID 范围为 `0x01~0x17`（`0x0C` 已移除），枚举见 [SerialProtocol.h](./src/protocol/SerialProtocol.h#L24-L48)，由 [registration.cpp](./src/protocol/registration.cpp#L25-L38) 统一注册。
 
 **通道是互斥的**：TCP 连接建立后，固件发送的所有协议帧只走 TCP，串口不再镜像（避免心跳应答在串口刷屏）；TCP 断开后固件恢复从串口输出。详见 §2.3。
 

@@ -1,6 +1,6 @@
 # EKeys
 
-> 仓库地址：<https://github.com/endthemexai/EKeys>
+> 仓库地址：<https://github.com/endthemexai/EKeys> ｜ Gitee 镜像：<https://gitee.com/EndTheme/EKeys>
 
 [![License](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
 [![PlatformIO](https://img.shields.io/badge/build-PlatformIO-orange.svg)](https://platformio.org/)
@@ -11,6 +11,8 @@
 [![React](https://img.shields.io/badge/Web%20Configurator-React%2018-61DAFB.svg)](https://react.dev/)
 
 基于 **ESP32-S3-WROOM-1 (N16R8)** 的多功能宏键盘工程：11 键矩阵 + EC11 旋钮 + SPI LCD + WS2812B 灯带，支持 USB HID / BLE 双键盘、LVGL 图形界面、Wi-Fi 配网与桌面 App 双向联动；配套 **Web 配置台**（Web Serial），浏览器直连设备即可完成键映射、灯效、音频与固件升级配置。
+
+当前版本：固件 `0.6.0` ｜ 通信协议 `1.0` ｜ Web 配置台 `0.6.0`。
 
 > 本项目基于 [ZhiFun/FunModularKeyboard](https://github.com/ZhiFun/FunModularKeyboard)（AGPL-3.0）修改而来，以 **AGPL-3.0** 发布。许可证全文与衍生声明见文末 [许可证](#许可证) 章节。
 
@@ -38,7 +40,7 @@ EKeys 是一块面向桌面 / 平板场景的键盘主控：既可以当普通 H
 | ---- | -------------------------------------------------- |
 | 主控   | ESP32-S3-WROOM-1 N16R8（16MB Flash / 8MB OPI PSRAM） |
 | 输入   | 3×4 矩阵共 11 键；EC11 旋钮（仅 UI 导航，不进 HID 映射）            |
-| 扩展输入 | I2C 外挂模块：ModA `0x06`（旋钮 + 滑动电位器）、ModB `0x08`（机械旋钮） |
+| 扩展输入 | 预留 I2C 接口：ModA `0x06`（旋钮 + 滑动电位器）、ModB `0x08`（机械旋钮），当前固件未启用 |
 | 显示   | SPI LCD NV3007，428×142，Arduino\_GFX 驱动             |
 | 灯光   | WS2812B ×11                                        |
 | 音频   | I2S：MAX98357 功放 + ICS43434 麦克风                     |
@@ -50,12 +52,12 @@ EKeys 是一块面向桌面 / 平板场景的键盘主控：既可以当普通 H
 
 ## 3. 主要功能
 
-- **输入**：矩阵扫描 + 10ms 消抖；旋钮单击 / 双击 / 旋转；外挂模块热插拔检测
+- **输入**：矩阵扫描 + 10ms 消抖；旋钮单击 / 双击 / 旋转
 - **输出**：USB HID（TinyUSB）+ BLE HID（t-vk ESP32-BLE-Keyboard），通过 `IKeyboard` 抽象按 `WORK_MODE` 切换
-- **显示**：LVGL 8.3 多屏 UI（主屏 / 键映射 / 音乐 / PC 状态 / HA 状态 / 设置及二级页），顶部状态条
-- **灯效**：单色 / 彩虹 / 颜色循环 / 火焰 / 呼吸 / 按键高亮，速度可调
-- **存储**：SPIFFS 存放 `config.ini`、8 套 `keymapN.ini`、Profile 图标与音频；NVS 持久化设备设置
-- **网络**：Wi-Fi STA 自动重连 + NTP；TCP Server `30000`、UDP 广播发现 `30001`、USB CDC 115200 三通道并存，JSON 行协议
+- **显示**：LVGL 8.3 多屏 UI（主屏 / 键映射 / 音乐 / 音频 / PC 状态 / HA 状态 / 设置及二级页），顶部状态条
+- **灯效**：单色 / 彩虹 / 彩浪 / 颜色循环 / 电平 / 火焰 / 脉冲 / 拾音，速度可调；按键点击高亮
+- **存储**：SPIFFS 存放 `config.ini`、8 套 `keymapN.ini`（仓库仅附 `keymap1.ini`，其余由默认值生成）、Profile 图标与音频；NVS 持久化设备设置
+- **网络**：Wi-Fi STA 自动重连 + NTP；TCP Server `30000`、UDP 广播发现 `30001`、USB CDC 115200 三条链路，JSON 行协议（TCP 在线时协议帧只走 TCP，串口不镜像）
 - **升级**：HTTP 流式 OTA + MD5 校验，失败不覆盖原固件
 - **任务模型**：`MainTask`(Core 1) + `DisplayTask`(Core 0)，消息队列通信
 
@@ -99,15 +101,16 @@ EKeys/
     │   ├── input/  keymap/     #   矩阵、旋钮、键解析
     │   ├── output/  rgb/       #   HID / BLE / 灯效
     │   ├── audio/  ha/         #   I2S 音频 / Home Assistant
+    │   ├── hardware/           #   引脚表、电池监测
     │   ├── network/  protocol/ #   Wi-Fi、TCP/UDP / 桌面 App 协议
     │   ├── config/  services/  #   配置存储与后台服务
     │   ├── upgrade/  logging/  #   OTA / 日志
     │   └── tasks/  utils/      #   MainTask、DisplayTask / 工具
     ├── include/                # 全局头文件（lv_conf.h 等）
-    ├── lib/                    # 内置第三方库（ESP32-audioI2S、Arduino_GFX）
+    ├── lib/                    # 内置第三方库（ESP32-audioI2S、GFX Library for Arduino）
     ├── data/                   # SPIFFS 资源（config.ini、keymapN.ini）
     ├── boards/                 # 自定义板卡定义
-    ├── test/                   # 测试与硬件自检（hwtest 单独 env）
+    ├── test/                   # 测试目录（预留）
     ├── platformio.ini          # 构建配置
     ├── partitions-16MB.csv     # 分区表
     ├── PINOUT.md               # 引脚定义
@@ -119,6 +122,7 @@ EKeys/
     ├── vite.config.ts          # Vite 构建配置
     ├── tsconfig.json           # TypeScript 配置
     └── src/
+        ├── App.tsx / main.tsx  # 入口与布局（hash 路由）
         ├── panels/             # 功能页：设置 / 键映射 / 灯效 / 音频 / 固件 / 日志 / 关于
         ├── components/         # 键映射编辑器、设置控件、确认对话框
         ├── hooks/              # Web Serial 连接、设备状态与日志管理
@@ -131,6 +135,8 @@ EKeys/
 ***
 
 ## 6. 构建与烧录
+
+> 前置：安装 [PlatformIO Core](https://platformio.org/install/cli)（或 VS Code + PlatformIO IDE）；Windows 10+ 通常免驱，若无法识别串口请更换数据线或端口。
 
 ```bash
 # 获取源码
@@ -150,6 +156,8 @@ pio run -e esp32-s3-wroom-1-n16r8 -t uploadfs
 pio device monitor -b 115200
 ```
 
+> 说明：本板 Flash 必须使用 **DIO@80MHz**，应用偏移固定 `0x20000`（见 `platformio.ini`），不要改动分区表；`-t upload` 前可用 `pio device list` 确认端口。首次烧录后执行 `uploadfs` 再复位。
+
 ***
 
 ## 7. Web 配置台
@@ -158,7 +166,7 @@ pio device monitor -b 115200
 
 ### 7.1 功能
 
-- **设置**：设备信息查看、系统配置读写、8 套 Profile 切换
+- **设置**：设备信息查看、系统配置读写、Wi-Fi SSID / 密码写入（首次配网）、8 套 Profile 切换
 - **键映射**：可视化键位编辑器，支持多层（Layer）切换与按键绑定选择
 - **灯效**：灯效模式、颜色与速度配置
 - **音频**：音效文件列表管理与分块上传（Base64 分片传输）
@@ -194,7 +202,7 @@ npm run dev
 # 生产构建
 npm run build
 
-# 本地预览构建产物
+# 本地预览构建产物（产物在 dist/，可部署到任意 https 静态站点）
 npm run preview
 ```
 
@@ -207,6 +215,15 @@ npm run preview
 | [Firmware/README.md](Firmware/README.md)                             | 固件功能、模块与开发说明 |
 | [Firmware/PINOUT.md](Firmware/PINOUT.md)                             | 引脚定义与功能对应    |
 | [Firmware/desktop-app-protocol.md](Firmware/desktop-app-protocol.md) | 桌面 App 通信协议  |
+
+***
+
+## 常见问题
+
+- **串口只能发不能收**：TinyUSB CDC 要求主机拉高 DTR（Rust `serialport` 调 `write_data_terminal_ready(true)`，pyserial 默认已拉高）；枚举时优先匹配 USB VID `0x303A`。
+- **烧录后无法启动**：确认 Flash 为 `DIO@80MHz`、`board_upload.offset_address = 0x20000`，不要改动 `partitions-16MB.csv`。
+- **浏览器找不到设备**：Web Serial 仅 Chrome / Edge 89+，且需 `https://` 或 `localhost` 环境。
+- **OTA 升级失败**：检查固件 URL 可访问、MD5 与文件一致；校验失败不会覆盖原固件。
 
 ***
 
@@ -225,6 +242,7 @@ npm run preview
 ```
 Copyright (C) 2026 EndTheme
 https://github.com/endthemexai/EKeys
+https://gitee.com/EndTheme/EKeys
 Based on FunModularKeyboard, Copyright (C) 2026 ZhiFun
 https://github.com/ZhiFun/FunModularKeyboard
 
