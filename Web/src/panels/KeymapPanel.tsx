@@ -123,6 +123,8 @@ export function KeymapPanel({ device }: { device: EKeysDevice }) {
   const dirtyCount = dirtyKeys.length + (funDirty ? 1 : 0);
 
   const updateEntry = (patch: Partial<Record<BindingField, string>>) => {
+    // FUN 键本体不允许分配其它功能（UI 已禁用编辑，此处兜底拦截）
+    if (selectedKey === funKey1 || selectedKey === funKey2) return;
     setSaved(false);
     setDraft((prev) =>
       prev
