@@ -18,16 +18,20 @@ import {
 } from "../components/settings/controls";
 import {
   LIMITS,
-  POWER_MODES,
   WORK_MODES,
   WRITABLE_FIELDS,
   countDirty,
   diffConfig,
-  truncateUtf8,
   type DeviceSettings,
   type SettingsField,
 } from "../protocol/settings";
 import { profileDisplayName } from "../protocol/profile";
+
+const POWER_MODE_KEYS = [
+  "settings.field.powerMode.0",
+  "settings.field.powerMode.1",
+  "settings.field.powerMode.2",
+] as const;
 
 export function SettingsPanel({ device }: { device: EKeysDevice }) {
   const { t } = useI18n();
@@ -42,9 +46,6 @@ export function SettingsPanel({ device }: { device: EKeysDevice }) {
   const [applyError, setApplyError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
 
-  const [identityName, setIdentityName] = useState("");
-  const [identitySerial, setIdentitySerial] = useState("");
-  const [identityMsg, setIdentityMsg] = useState("");
   const [timeMsg, setTimeMsg] = useState("");
 
   /* 设备快照变化时合并：已修改字段保留，其余跟随设备。 */
@@ -76,11 +77,6 @@ export function SettingsPanel({ device }: { device: EKeysDevice }) {
   const profileMeta = snapshot.profiles.find(
     (p) => p.profile === selectedProfile,
   );
-
-  useEffect(() => {
-    setIdentityName(info?.device_name ?? "");
-    setIdentitySerial(info?.serial ?? "");
-  }, [info?.device_name, info?.serial]);
 
   const dirty = config && draft ? diffConfig(config, draft) : null;
   const dirtyCount = config && draft ? countDirty(config, draft) : 0;
@@ -118,23 +114,6 @@ export function SettingsPanel({ device }: { device: EKeysDevice }) {
     setDraft({ ...config });
     setApplyError(null);
     setSaved(false);
-  };
-
-  const handleIdentitySave = async () => {
-    setIdentityMsg("");
-    try {
-      const payload: { device_name?: string; serial?: string } = {};
-      if (identityName.trim()) {
-        payload.device_name = truncateUtf8(identityName.trim(), 32);
-      }
-      if (identitySerial.trim()) {
-        payload.serial = truncateUtf8(identitySerial.trim(), 32);
-      }
-      await device.setDeviceInfo(payload);
-      setIdentityMsg(t("settings.identity.saved"));
-    } catch (e) {
-      setIdentityMsg(e instanceof Error ? e.message : String(e));
-    }
   };
 
   const handleSyncTime = async () => {
@@ -292,15 +271,48 @@ export function SettingsPanel({ device }: { device: EKeysDevice }) {
               <h2 className="settings-card__title">
                 {t("settings.power.title")}
               </h2>
-              <SelectRow
-                label={t("settings.powerMode")}
-                value={draft.power_mode}
-                options={POWER_MODES.map((v) => ({
-                  value: v,
-                  label: t(`settings.powerMode.${v}`),
-                }))}
-                onChange={(v) => update("power_mode", v)}
-              />
+              <div className="settings-field">
+                <span className="settings-row__label">
+                  {t("settings.field.powerMode")}
+                </span>
+                <div
+                  className="settings-power-modes"
+                  role="radiogroup"
+                  aria-label={t("settings.field.powerMode")}
+                >
+                  {POWER_MODE_KEYS.map((key, index) => {
+                    const active = index === draft.power_mode;
+                    return (
+                      <button
+                        key={key}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        className={
+                          active
+                            ? "settings-power-modes__item is-active"
+                            : "settings-power-modes__item"
+                        }
+                        onClick={() => update("power_mode", index)}
+                      >
+                        <span
+                          className="settings-power-modes__radio"
+                          aria-hidden="true"
+                        />
+                        <span className="settings-power-modes__name">
+                          {t(key)}
+                        </span>
+                        <span className="settings-power-modes__desc">
+                          {t(`${key}.desc`)}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <span className="settings-row__hint">
+                  {t("settings.field.powerModeHint")}
+                </span>
+              </div>
             </div>
 
             <div className="card settings-card">
@@ -336,34 +348,6 @@ export function SettingsPanel({ device }: { device: EKeysDevice }) {
                   {t("settings.time.sync")}
                 </button>
                 {timeMsg && <span className="hint">{timeMsg}</span>}
-              </div>
-            </div>
-
-            <div className="card settings-card">
-              <h2 className="settings-card__title">
-                {t("settings.identity.title")}
-              </h2>
-              <TextRow
-                label={t("settings.identity.name")}
-                value={identityName}
-                maxLength={32}
-                onChange={setIdentityName}
-              />
-              <TextRow
-                label={t("settings.identity.serial")}
-                value={identitySerial}
-                maxLength={32}
-                onChange={setIdentitySerial}
-              />
-              <div className="app-actions">
-                <button
-                  type="button"
-                  className="btn btn--ghost"
-                  onClick={() => void handleIdentitySave()}
-                >
-                  {t("settings.identity.save")}
-                </button>
-                {identityMsg && <span className="hint">{identityMsg}</span>}
               </div>
             </div>
           </div>

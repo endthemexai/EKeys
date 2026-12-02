@@ -105,8 +105,8 @@ export const RGB_SPEEDS = [0, 1, 2] as const;
 /** work_mode：0 USB、1 BLE。 */
 export const WORK_MODES = [0, 1] as const;
 
-/** power_mode：0 正常、1 低功耗、2 浅休眠、3 深休眠。 */
-export const POWER_MODES = [0, 1, 2, 3] as const;
+/** power_mode：0 性能、1 均衡、2 低功耗（3 深休眠暂未实现，不提供选项）。 */
+export const POWER_MODES = [0, 1, 2] as const;
 
 const DEFAULTS: DeviceSettings = {
   wifi_switch: 0,
@@ -150,7 +150,7 @@ export function normalizeConfig(raw: unknown): DeviceSettings | null {
     tft_brightness: asNumber(obj.tft_brightness, DEFAULTS.tft_brightness),
     device_volume: asNumber(obj.device_volume, DEFAULTS.device_volume),
     audio_enable: asNumber(obj.audio_enable, DEFAULTS.audio_enable),
-    power_mode: asNumber(obj.power_mode, DEFAULTS.power_mode),
+    power_mode: Math.min(Math.max(asNumber(obj.power_mode, DEFAULTS.power_mode), 0), 2),
     pc_status_mask: asNumber(obj.pc_status_mask, DEFAULTS.pc_status_mask),
     active_keymap_profile: asNumber(
       obj.active_keymap_profile,

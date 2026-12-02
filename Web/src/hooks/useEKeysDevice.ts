@@ -426,11 +426,20 @@ export function useEKeysDevice() {
       }
     } catch (e) {
       const message = e instanceof Error ? e.message : String(e);
+      /* 用户在浏览器设备选择器中取消（requestPort 抛 NotFoundError）不算连接失败 */
+      const cancelled =
+        e instanceof DOMException
+          ? e.name === "NotFoundError"
+          : /no device selected/i.test(message);
       if (readPhase() === "connecting") {
         await teardown();
         setPhase("idle");
-        setError({ kind: "connectFailed", message });
-        pushLog("app", "error", `connect failed: ${message}`);
+        if (cancelled) {
+          pushLog("app", "info", "connect cancelled by user");
+        } else {
+          setError({ kind: "connectFailed", message });
+          pushLog("app", "error", `connect failed: ${message}`);
+        }
       }
     }
   }, [

@@ -590,8 +590,9 @@
 
 .about-banner {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 6px 10px;
   padding: 12px 16px;
   background: color-mix(in srgb, var(--warn-fg, #8a5300) 12%, transparent);
   border: 1px solid color-mix(in srgb, var(--warn-fg, #8a5300) 34%, transparent);
@@ -602,6 +603,24 @@
   font-size: 13px;
 }
 
+.about-banner__head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+
+.about-banner > .about-card__badge {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+/* 描述单独占满整行，仅在超出可用宽度时才换行 */
+.about-banner__desc {
+  flex: 1 1 100%;
+  margin: 0;
+}
+
 .about-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -610,6 +629,9 @@
 }
 
 .about-card { display: flex; flex-direction: column; gap: 12px; }
+
+/* 横跨两列的宽卡片 */
+.about-card--wide { grid-column: 1 / -1; }
 
 .about-card__list {
   margin: 0;
@@ -636,6 +658,12 @@
 
 .about-card__list dd { margin: 0; word-break: break-word; }
 
+/* 宽卡片内的列表拆成两列，避免窄栏里文字过早换行 */
+.about-card__list--cols {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 24px;
+}
+
 .about-card__badge {
   margin-left: 8px;
   font-size: 10px;
@@ -659,6 +687,7 @@
 
 @media (max-width: 860px) {
   .about-grid { grid-template-columns: minmax(0, 1fr); }
+  .about-card__list--cols { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* ============================================================
