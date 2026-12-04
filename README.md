@@ -1,6 +1,8 @@
 # EKeys
 
 > 仓库地址：<https://github.com/endthemexai/EKeys> ｜ Gitee 镜像：<https://gitee.com/EndTheme/EKeys>
+>
+> **简体中文** | [English](README_EN.md)
 
 [![License](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
 [![PlatformIO](https://img.shields.io/badge/build-PlatformIO-orange.svg)](https://platformio.org/)
@@ -93,7 +95,8 @@ EKeys 是一块面向桌面 / 平板场景的键盘主控：既可以当普通 H
 ```
 EKeys/
 ├── LICENSE                     # AGPL-3.0 全文
-├── README.md                   # 本文件：项目总览与许可信息
+├── README.md                   # 本文件：项目总览与许可信息（简体中文）
+├── README_EN.md                # 英文版项目总览与许可信息
 ├── Firmware/                   # ESP32-S3 固件工程（PlatformIO）
     ├── src/                    # 应用源码
     │   ├── app/                #   AppContext、任务装配
