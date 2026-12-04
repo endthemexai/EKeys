@@ -1,0 +1,260 @@
+# EKeys
+
+> Repository: <https://github.com/endthemexai/EKeys> ｜ Gitee mirror: <https://gitee.com/EndTheme/EKeys>
+>
+> [简体中文](README.md) | **English**
+
+[![License](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
+[![PlatformIO](https://img.shields.io/badge/build-PlatformIO-orange.svg)](https://platformio.org/)
+[![MCU](https://img.shields.io/badge/MCU-ESP32--S3--WROOM--1%20N16R8-red.svg)](https://www.espressif.com/)
+[![Framework](https://img.shields.io/badge/framework-Arduino-00979D.svg)](https://www.arduino.cc/)
+[![LVGL](https://img.shields.io/badge/LVGL-8.3.11-green.svg)](https://lvgl.io/)
+[![C++](https://img.shields.io/badge/language-C%2B%2B17-00599C.svg)](https://isocpp.org/)
+[![React](https://img.shields.io/badge/Web%20Configurator-React%2018-61DAFB.svg)](https://react.dev/)
+
+A multifunctional macro keyboard project based on the **ESP32-S3-WROOM-1 (N16R8)**: an 11-key matrix + EC11 rotary encoder + SPI LCD + WS2812B LED strip, supporting dual USB HID / BLE keyboards, an LVGL graphical interface, Wi-Fi provisioning, and two-way integration with a desktop app. It ships with a **Web configurator** (Web Serial) — connect the device directly from your browser to configure keymaps, lighting effects, audio, and firmware upgrades.
+
+Current versions: firmware `0.6.0` ｜ communication protocol `1.0` ｜ web configurator `0.6.0`.
+
+> This project is derived from [ZhiFun/FunModularKeyboard](https://github.com/ZhiFun/FunModularKeyboard) (AGPL-3.0) and is released under **AGPL-3.0**. See the [License](#license) section at the end for the full license and derivative-work notices.
+
+***
+
+## 1. Project Overview
+
+EKeys is a keyboard controller for desktop / tablet scenarios: it works as a regular HID keyboard, and can also communicate with the desktop app (`EKeysApp`) over Wi-Fi / USB to switch keymaps, lighting, and themes across 8 profiles with one tap, while displaying PC status on its screen.
+
+The firmware main flow, LVGL interface, network protocol, and OTA are all functional, and the project is under active development. See [Firmware/README.md](Firmware/README.md) for firmware module details, and [Section 7](#7-web-configurator) for the web configurator.
+
+### 1.1 Hardware Showcase
+
+![EKeys device · front view](Imgs/EKeys.jpg)
+
+![EKeys device · lighting effects on](Imgs/EKeys%203.jpg)
+
+The photos above show a production sample: the top features a 428×142 SPI LCD status screen (time, date, connection status, and profile), below it a 3×4 matrix key area with an EC11 rotary encoder at the top right, and customizable keycap icons; the bottom WS2812B strip supports mono, rainbow, breathing, and other lighting effects.
+
+***
+
+## 2. Hardware Specifications
+
+| Item | Specification |
+| ---- | ---- |
+| MCU | ESP32-S3-WROOM-1 N16R8 (16MB Flash / 8MB OPI PSRAM) |
+| Input | 3×4 matrix, 11 keys total; EC11 rotary encoder (UI navigation only, not mapped to HID) |
+| Extended input | Reserved I2C interface: ModA `0x06` (encoder + slide potentiometer), ModB `0x08` (mechanical encoder); not yet enabled in current firmware |
+| Display | SPI LCD NV3007, 428×142, Arduino_GFX driver |
+| Lighting | WS2812B ×11 |
+| Audio | I2S: MAX98357 amplifier + ICS43434 microphone |
+| Touchscreen | **None** (UI is operated via the encoder + matrix keys; touch buttons are reserved for future expansion) |
+
+See [Firmware/PINOUT.md](Firmware/PINOUT.md) for pin definitions.
+
+***
+
+## 3. Key Features
+
+- **Input**: matrix scanning + 10ms debouncing; encoder click / double-click / rotation
+- **Output**: USB HID (TinyUSB) + BLE HID (t-vk ESP32-BLE-Keyboard), switched via the `IKeyboard` abstraction according to `WORK_MODE`
+- **Display**: LVGL 8.3 multi-screen UI (home / keymap / music / audio / PC status / HA status / settings and sub-pages), with a top status bar
+- **Lighting**: mono / rainbow / color wave / color cycle / level / flame / pulse / sound-reactive, adjustable speed; per-key click highlight
+- **Storage**: SPIFFS holds `config.ini`, 8 `keymapN.ini` files (only `keymap1.ini` is included in the repository; the rest are generated from defaults), profile icons, and audio; NVS persists device settings
+- **Network**: Wi-Fi STA auto-reconnect + NTP; three links — TCP server `30000`, UDP broadcast discovery `30001`, and USB CDC 115200 — using a line-delimited JSON protocol (when TCP is online, protocol frames go over TCP only and are not mirrored to serial)
+- **Upgrade**: streaming HTTP OTA + MD5 verification; the original firmware is not overwritten on failure
+- **Task model**: `MainTask` (Core 1) + `DisplayTask` (Core 0), communicating via message queues
+
+***
+
+## 4. Tech Stack
+
+- Build: PlatformIO + Arduino framework (`espressif32@6.8.0`), `gnu++17`
+- Flash: 16MB, **DIO @80MHz**; PSRAM: 8MB OPI
+- Partition table: `partitions-16MB.csv`, app offset `0x20000`
+
+Third-party components (versions from [Firmware/platformio.ini](Firmware/platformio.ini)):
+
+| Component | Version | Purpose |
+| ---- | ---- | ---- |
+| LVGL | 8.3.11 | Graphical interface |
+| GFX Library for Arduino | 1.6.0 | NV3007 LCD driver |
+| SimpleIni | 4.19 | INI config read/write |
+| ArduinoJson | ^7.0.4 | JSON protocol |
+| ESP32Encoder | ^0.10.2 | EC11 encoder |
+| OneButton | ^2.6.1 | Button detection |
+| t-vk/ESP32-BLE-Keyboard | `b7aaf9b` | BLE HID |
+| Adafruit NeoPixel | ^1.11.0 | WS2812B |
+| arduinoFFT | ^2.0.4 | Audio spectrum |
+| ESP32-audioI2S | 2.3.0 fork (bundled in `Firmware/lib/`) | I2S audio playback |
+
+Each component is governed by its own license; refer to the LICENSE of the corresponding repository when using them.
+
+***
+
+## 5. Directory Structure
+
+```
+EKeys/
+├── LICENSE                     # Full AGPL-3.0 text
+├── README.md                   # Project overview & license info (Simplified Chinese)
+├── README_EN.md                # This file (English)
+├── Firmware/                   # ESP32-S3 firmware project (PlatformIO)
+    ├── src/                    # Application source code
+    │   ├── app/                #   AppContext, task assembly
+    │   ├── display/  ui/       #   Display driver / LVGL UI
+    │   ├── input/  keymap/     #   Matrix, encoder, key parsing
+    │   ├── output/  rgb/       #   HID / BLE / lighting effects
+    │   ├── audio/  ha/         #   I2S audio / Home Assistant
+    │   ├── hardware/           #   Pin tables, battery monitoring
+    │   ├── network/  protocol/ #   Wi-Fi, TCP/UDP / desktop app protocol
+    │   ├── config/  services/  #   Config storage & background services
+    │   ├── upgrade/  logging/  #   OTA / logging
+    │   └── tasks/  utils/      #   MainTask, DisplayTask / utilities
+    ├── include/                # Global headers (lv_conf.h, etc.)
+    ├── lib/                    # Bundled third-party libs (ESP32-audioI2S, GFX Library for Arduino)
+    ├── data/                   # SPIFFS assets (config.ini, keymapN.ini)
+    ├── boards/                 # Custom board definitions
+    ├── test/                   # Test directory (reserved)
+    ├── platformio.ini          # Build configuration
+    ├── partitions-16MB.csv     # Partition table
+    ├── PINOUT.md               # Pin definitions
+    ├── desktop-app-protocol.md # Desktop app communication protocol
+    ├── LICENSE                 # Full AGPL-3.0 text (used when the firmware directory is distributed separately)
+    └── README.md               # Firmware feature details
+└── Web/                        # Web configurator (Vite + React + TypeScript)
+    ├── index.html              # Entry page
+    ├── vite.config.ts          # Vite build configuration
+    ├── tsconfig.json           # TypeScript configuration
+    └── src/
+        ├── App.tsx / main.tsx  # Entry & layout (hash routing)
+        ├── panels/             # Feature pages: settings / keymap / lighting / audio / firmware / logs / about
+        ├── components/         # Keymap editor, setting controls, confirmation dialogs
+        ├── hooks/              # Web Serial connection, device state & log management
+        ├── protocol/           # Line-delimited JSON codec (shares the protocol with firmware)
+        ├── i18n/               # Chinese & English texts with language switching
+        ├── styles/             # Theme variables (dark / light) & styles
+        └── utils/              # Image and other utility functions
+```
+
+***
+
+## 6. Build & Flash
+
+> Prerequisites: install [PlatformIO Core](https://platformio.org/install/cli) (or VS Code + PlatformIO IDE); Windows 10+ is usually driver-free. If the serial port is not recognized, try a different data cable or port.
+
+```bash
+# Get the source code
+git clone https://github.com/endthemexai/EKeys.git
+cd EKeys/Firmware
+
+# Build
+pio run -e esp32-s3-wroom-1-n16r8
+
+# Flash the firmware
+pio run -e esp32-s3-wroom-1-n16r8 -t upload --upload-port <port-path>
+
+# Upload SPIFFS assets (required on first flash)
+pio run -e esp32-s3-wroom-1-n16r8 -t uploadfs
+
+# Serial monitor
+pio device monitor -b 115200
+```
+
+> Note: this board's Flash must use **DIO@80MHz**, and the app offset is fixed at `0x20000` (see `platformio.ini`) — do not modify the partition table. You can run `pio device list` before `-t upload` to confirm the port. After the first flash, run `uploadfs` and then reset.
+
+***
+
+## 7. Web Configurator
+
+The `Web/` directory contains the browser-based configurator: no desktop app needed — connect the keyboard with a data cable and configure the device right from your browser. Device communication reuses the firmware's line-delimited JSON protocol (see [Firmware/desktop-app-protocol.md](Firmware/desktop-app-protocol.md)), connecting directly to the USB CDC serial port via the **Web Serial API**.
+
+### 7.1 Features
+
+- **Settings**: view device info, read/write system configuration, write Wi-Fi SSID / password (first-time provisioning), switch among 8 profiles
+- **Keymap**: visual key editor with multi-layer (Layer) switching and key binding selection
+- **Lighting**: lighting mode, color, and speed configuration
+- **Audio**: sound file list management and chunked upload (Base64 chunked transfer)
+- **Firmware**: firmware version view & OTA upgrade
+- **Logs**: real-time device serial log viewer
+- **About**: project & protocol info
+
+The UI supports Chinese/English switching and dark / light themes; tab state is synchronized bidirectionally with the URL hash, so you can go directly to pages like `#/keymap`.
+
+### 7.2 Browser Requirements
+
+The Web Serial API is currently supported only by **Chromium-based browsers** (Chrome / Edge 89+) and requires an `https://` or `localhost` context; Firefox / Safari are not supported yet.
+
+### 7.3 Tech Stack & Development
+
+| Item | Description |
+| ---- | ---- |
+| Build tool | Vite 5 |
+| Framework | React 18 + TypeScript 5 |
+| Device connection | Web Serial API (USB CDC) |
+| Protocol | Line-delimited JSON, shared with the firmware / desktop app |
+| i18n / theme | In-house i18n hook, CSS-variable dual themes |
+
+```bash
+cd EKeys/Web
+
+# Install dependencies
+npm install
+
+# Local development (browsers access localhost, which satisfies Web Serial's secure-context requirement)
+npm run dev
+
+# Production build
+npm run build
+
+# Preview the build locally (output in dist/, deployable to any https static site)
+npm run preview
+```
+
+***
+
+## 8. Documentation Index
+
+| Document | Content |
+| ---- | ---- |
+| [Firmware/README.md](Firmware/README.md) | Firmware features, modules & development guide |
+| [Firmware/PINOUT.md](Firmware/PINOUT.md) | Pin definitions & functions |
+| [Firmware/desktop-app-protocol.md](Firmware/desktop-app-protocol.md) | Desktop app communication protocol |
+
+***
+
+## FAQ
+
+- **Serial port sends but never receives**: TinyUSB CDC requires the host to assert DTR (in Rust's `serialport`, call `write_data_terminal_ready(true)`; pyserial asserts it by default). Prefer matching USB VID `0x303A` during enumeration.
+- **Device won't boot after flashing**: confirm Flash is `DIO@80MHz` and `board_upload.offset_address = 0x20000`; do not modify `partitions-16MB.csv`.
+- **Browser can't find the device**: Web Serial only works on Chrome / Edge 89+ and requires an `https://` or `localhost` context.
+- **OTA upgrade fails**: check that the firmware URL is reachable and the MD5 matches the file; the original firmware is not overwritten if verification fails.
+
+***
+
+## Acknowledgements
+
+Thanks to **ZhiFun** for open-sourcing [FunModularKeyboard](https://github.com/ZhiFun/FunModularKeyboard) under AGPL-3.0. This project's hardware form, feature design, and protocol references all come from that project — without its open-source work, EKeys would not exist.
+
+We also thank the open-source projects and maintainers this project depends on: LVGL, GFX Library for Arduino, ESP32-audioI2S, ArduinoJson, SimpleIni, ESP32Encoder, OneButton, ESP32-BLE-Keyboard, Adafruit NeoPixel, arduinoFFT, as well as Arduino-ESP32 / ESP-IDF.
+
+***
+
+## License
+
+Released under the **GNU Affero General Public License v3.0 (AGPL-3.0)**; see [LICENSE](LICENSE) for the full text (a separate [Firmware/LICENSE](Firmware/LICENSE) is provided for standalone distribution of the firmware directory).
+
+```
+Copyright (C) 2026 EndTheme
+https://github.com/endthemexai/EKeys
+https://gitee.com/EndTheme/EKeys
+Based on FunModularKeyboard, Copyright (C) 2026 ZhiFun
+https://github.com/ZhiFun/FunModularKeyboard
+
+Licensed under the GNU Affero General Public License v3.0.
+This program is distributed WITHOUT ANY WARRANTY; without even the
+implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+See LICENSE for the full terms.
+```
+
+This version was modified from upstream by EndTheme in 2026: refactored into a layered architecture, rebuilt the LVGL UI and input routing, and added BLE HID, 8 profiles, the desktop app protocol, and OTA. See the Git history for the full diff.
+
+When distributing binaries externally or offering a modified version as a network service, the complete corresponding source code must be provided; derivative works remain licensed under AGPL-3.0.
