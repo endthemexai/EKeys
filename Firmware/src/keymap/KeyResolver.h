@@ -83,14 +83,13 @@ namespace ekeys
 
         /*
          * 按通道组（function > text > normal > macro）注入/释放 HID，
-         * 保留原有单击路径的 LED 回调行为；单击与两个组合层共用。
-         * 宏通道仅单击层有内容，组合层传入空数组。
+         * 单击与两个组合层共用；宏通道仅单击层有内容，组合层传入空数组。
          */
-        void firePress(uint8_t keyId, const String &fk, const String &tk,
+        void firePress(const String &fk, const String &tk,
                        const std::array<String, kKeyMappingNormalCount> &nk,
                        const std::array<String, kKeyMappingMacrosCount> &mk,
                        IKeyboard &keyboard) const;
-        void fireRelease(uint8_t keyId, const String &fk, const String &tk,
+        void fireRelease(const String &fk, const String &tk,
                          const std::array<String, kKeyMappingNormalCount> &nk,
                          const std::array<String, kKeyMappingMacrosCount> &mk,
                          IKeyboard &keyboard) const;
@@ -98,11 +97,6 @@ namespace ekeys
         /* 组合层三通道是否全空 */
         static bool channelsEmpty(const String &fk, const String &tk,
                                   const std::array<String, kKeyMappingNormalCount> &nk);
-
-        /*
-         * 按键边沿结束后的 LED 回写（阶段 06 RGB 接入后实现，当前占位）。
-         */
-        void notifyLedEdge(uint8_t keyId, bool pressed) const;
 
         Configuration &config_;                               // 不持有所有权
         std::array<KeyMapping, kMatrixKeyCount + 1> map_;     // 下标 1~11

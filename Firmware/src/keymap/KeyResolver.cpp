@@ -169,7 +169,7 @@ namespace ekeys
     }
 
     void KeyResolver::firePress(
-        uint8_t keyId, const String &fk, const String &tk,
+        const String &fk, const String &tk,
         const std::array<String, kKeyMappingNormalCount> &nk,
         const std::array<String, kKeyMappingMacrosCount> &mk,
         IKeyboard &keyboard) const
@@ -184,13 +184,11 @@ namespace ekeys
             return;
         }
         /*
-         * 文本注入通道：按键触发整串输出一次（ASCII），
-         * release 无对应动作，仅回写 LED 边沿。
+         * 文本注入通道：按键触发整串输出一次（ASCII），release 无对应动作。
          */
         if (tk.length() > 0)
         {
             keyboard.type(tk);
-            notifyLedEdge(keyId, true);
             return;
         }
         bool normal_empty = true;
@@ -219,7 +217,7 @@ namespace ekeys
          * 宏播放通道：优先级最低（function > text > normal > macro）。
          * 每步 "键名[:间隔ms]"，逐步 press→间隔→release（阻塞式，
          * 与文本通道同一取舍）；播放中键盘扫描暂停已确认可接受。
-         * 播放一次完成，release 无对应动作，仅回写 LED 边沿。
+         * 播放一次完成，release 无对应动作。
          */
         if (normal_empty)
         {
@@ -242,12 +240,10 @@ namespace ekeys
                 keyboard.release(r.keycode);
             }
         }
-
-        notifyLedEdge(keyId, true);
     }
 
     void KeyResolver::fireRelease(
-        uint8_t keyId, const String &fk, const String &tk,
+        const String &fk, const String &tk,
         const std::array<String, kKeyMappingNormalCount> &nk,
         const std::array<String, kKeyMappingMacrosCount> &mk,
         IKeyboard &keyboard) const
@@ -266,7 +262,6 @@ namespace ekeys
         if (tk.length() > 0)
         {
             /* 文本在 press 时已整串输出完毕，release 无键可松 */
-            notifyLedEdge(keyId, false);
             return;
         }
         for (uint8_t n = 0; n < kKeyMappingNormalCount; ++n)
@@ -286,8 +281,6 @@ namespace ekeys
          * 宏在 press 时已播放完毕（逐步 press→release），
          * release 无键可松、无动作。
          */
-
-        notifyLedEdge(keyId, false);
     }
 
     void KeyResolver::press(uint8_t keyId, IKeyboard &keyboard)
@@ -324,7 +317,7 @@ namespace ekeys
         if (fun1_held_ && !channelsEmpty(m.combo1_function_key,
                                          m.combo1_text_key, m.combo1_normal_key))
         {
-            firePress(keyId, m.combo1_function_key, m.combo1_text_key,
+            firePress(m.combo1_function_key, m.combo1_text_key,
                       m.combo1_normal_key, kEmptyMacroChannels, keyboard);
             fire_layer_[keyId] = kLayerFun1;
             return;
@@ -332,13 +325,13 @@ namespace ekeys
         if (fun2_held_ && !channelsEmpty(m.combo2_function_key,
                                          m.combo2_text_key, m.combo2_normal_key))
         {
-            firePress(keyId, m.combo2_function_key, m.combo2_text_key,
+            firePress(m.combo2_function_key, m.combo2_text_key,
                       m.combo2_normal_key, kEmptyMacroChannels, keyboard);
             fire_layer_[keyId] = kLayerFun2;
             return;
         }
 
-        firePress(keyId, m.function_key, m.text_key, m.normal_key,
+        firePress(m.function_key, m.text_key, m.normal_key,
                   m.macros_key, keyboard);
         fire_layer_[keyId] = kLayerSingle;
     }
@@ -376,15 +369,15 @@ namespace ekeys
         switch (fire_layer_[keyId])
         {
         case kLayerFun1:
-            fireRelease(keyId, m.combo1_function_key, m.combo1_text_key,
+            fireRelease(m.combo1_function_key, m.combo1_text_key,
                         m.combo1_normal_key, kEmptyMacroChannels, keyboard);
             break;
         case kLayerFun2:
-            fireRelease(keyId, m.combo2_function_key, m.combo2_text_key,
+            fireRelease(m.combo2_function_key, m.combo2_text_key,
                         m.combo2_normal_key, kEmptyMacroChannels, keyboard);
             break;
         default:
-            fireRelease(keyId, m.function_key, m.text_key, m.normal_key,
+            fireRelease(m.function_key, m.text_key, m.normal_key,
                         m.macros_key, keyboard);
             break;
         }
@@ -394,16 +387,6 @@ namespace ekeys
     void KeyResolver::releaseAllForKey(uint8_t keyId, IKeyboard &keyboard)
     {
         release(keyId, keyboard);
-    }
-
-    void KeyResolver::notifyLedEdge(uint8_t keyId, bool pressed) const
-    {
-        /*
-         * 占位：阶段 06 RGB 接入后在此回写点击高亮 / 呼吸灯状态
-         * （FEATURE_DOC §9 RGB_CLICK_MODE）。
-         */
-        (void)keyId;
-        (void)pressed;
     }
 
 } // namespace ekeys
