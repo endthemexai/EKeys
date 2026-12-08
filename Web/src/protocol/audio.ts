@@ -10,7 +10,6 @@ import { asNumber, asRecord, asString } from "./frame";
 export const AUDIO_NAME_RE = /^[a-z0-9_]{1,20}\.(mp3|wav)$/;
 export const AUDIO_CHUNK_SIZE = 1024;
 export const AUDIO_MAX_BYTES = 2 * 1024 * 1024;
-export const AUDIO_MAX_B64_CHARS = 1400;
 export const AUDIO_PAD_KEYS = 11;
 
 export interface AudioFile {

@@ -167,8 +167,6 @@ export function useEKeysDevice() {
   const missedRef = useRef(0);
   const heartbeatRef = useRef<number | null>(null);
   const unsubsRef = useRef<Array<() => void>>([]);
-  const pushListenersRef = useRef(new Set<(frame: Frame) => void>());
-  const musicListenersRef = useRef(new Set<(action: string) => void>());
   const disconnectRef = useRef<(reason?: DeviceError) => Promise<void>>(
     async () => undefined,
   );
@@ -261,13 +259,8 @@ export function useEKeysDevice() {
       if (cmd === CMD.MUSIC_CONTROL) {
         const music = asRecord(frame.music_control);
         const action = asString(music?.action);
-        if (action) {
-          pushLog("app", "info", `music_control: ${action}`);
-          musicListenersRef.current.forEach((cb) => cb(action));
-        }
+        if (action) pushLog("app", "info", `music_control: ${action}`);
       }
-
-      pushListenersRef.current.forEach((cb) => cb(frame));
     },
     [pushLog],
   );
@@ -479,26 +472,6 @@ export function useEKeysDevice() {
     [sendCmd],
   );
 
-  const setDeviceInfo = useCallback(
-    async (payload: { device_name?: string; serial?: string }) => {
-      const frame = await sendCmd(CMD.DEVICE_INFO_SET, { ...payload });
-      const patch = asRecord(frame.device_info);
-      setSnapshot((prev) => {
-        if (!prev.info) return prev;
-        return {
-          ...prev,
-          info: {
-            ...prev.info,
-            device_name: asString(patch?.device_name, prev.info.device_name),
-            serial: asString(patch?.serial, prev.info.serial ?? ""),
-          },
-        };
-      });
-      await refreshDeviceInfo().catch(() => null);
-    },
-    [refreshDeviceInfo, sendCmd],
-  );
-
   const setProfileName = useCallback(
     async (profile: number, name: string) => {
       await sendCmd(CMD.PROFILE_NAME_SET, { profile, name }, TIMEOUT.normal);
@@ -684,21 +657,7 @@ export function useEKeysDevice() {
     [sendCmd],
   );
 
-  /* ------------------------------------------------------- 订阅 / 生命周期 */
-
-  const onPush = useCallback((cb: (frame: Frame) => void) => {
-    pushListenersRef.current.add(cb);
-    return () => {
-      pushListenersRef.current.delete(cb);
-    };
-  }, []);
-
-  const onMusicControl = useCallback((cb: (action: string) => void) => {
-    musicListenersRef.current.add(cb);
-    return () => {
-      musicListenersRef.current.delete(cb);
-    };
-  }, []);
+  /* ------------------------------------------------------------ 生命周期 */
 
   const refreshAll = useCallback(async () => {
     await Promise.allSettled([
@@ -736,7 +695,6 @@ export function useEKeysDevice() {
     refreshDeviceInfo,
     syncTime,
     applyConfig,
-    setDeviceInfo,
     setProfileName,
     setProfileIcon,
     readKeymap,
@@ -751,8 +709,6 @@ export function useEKeysDevice() {
     stopAudio,
     deleteAudio,
     uploadAudio,
-    onPush,
-    onMusicControl,
     sendCmd,
   };
 }

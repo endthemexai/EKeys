@@ -105,9 +105,6 @@ export const RGB_SPEEDS = [0, 1, 2] as const;
 /** work_mode：0 USB、1 BLE。 */
 export const WORK_MODES = [0, 1] as const;
 
-/** power_mode：0 性能、1 均衡、2 低功耗（3 深休眠暂未实现，不提供选项）。 */
-export const POWER_MODES = [0, 1, 2] as const;
-
 const DEFAULTS: DeviceSettings = {
   wifi_switch: 0,
   connect_host: 0,
