@@ -291,7 +291,9 @@ export function KeymapPanel({ device }: { device: EKeysDevice }) {
                     value={nameInput}
                     maxLength={31}
                     placeholder={t("keymap.profile.renamePlaceholder")}
-                    onChange={(e) => setNameInput(e.target.value)}
+                    onChange={(e) =>
+                      setNameInput(truncateUtf8(e.target.value, 31))
+                    }
                   />
                   <button
                     type="button"

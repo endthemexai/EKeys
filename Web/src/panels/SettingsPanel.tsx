@@ -219,14 +219,14 @@ export function SettingsPanel({ device }: { device: EKeysDevice }) {
               <TextRow
                 label={t("settings.ssid")}
                 value={draft.wifi_ssid}
-                maxLength={LIMITS.ssidBytes}
+                maxBytes={LIMITS.ssidBytes}
                 onChange={(v) => update("wifi_ssid", v)}
               />
               <TextRow
                 label={t("settings.password")}
                 value={draft.wifi_password}
                 sensitive
-                maxLength={LIMITS.passwordBytes}
+                maxBytes={LIMITS.passwordBytes}
                 onChange={(v) => update("wifi_password", v)}
               />
               <SelectRow

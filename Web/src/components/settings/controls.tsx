@@ -6,7 +6,11 @@
 import { useState, type ReactNode } from "react";
 import type { DeviceError, Phase } from "../../hooks/useEKeysDevice";
 import { useI18n } from "../../i18n/useI18n.tsx";
-import type { DeviceSettings, SettingsField } from "../../protocol/settings";
+import {
+  truncateUtf8,
+  type DeviceSettings,
+  type SettingsField,
+} from "../../protocol/settings";
 
 /* SettingsField → i18n 标签（DiffBar「将下发」明细用）。 */
 const FIELD_LABEL_KEYS: Partial<Record<SettingsField, string>> = {
@@ -272,6 +276,7 @@ export function TextRow({
   placeholder,
   sensitive,
   maxLength,
+  maxBytes,
   monospace,
   hint,
   trailing,
@@ -283,6 +288,8 @@ export function TextRow({
   placeholder?: string;
   sensitive?: boolean;
   maxLength?: number;
+  /** UTF-8 字节上限（固件按字节截断）；设置后输入即按字节收敛。 */
+  maxBytes?: number;
   monospace?: boolean;
   hint?: string;
   trailing?: ReactNode;
@@ -299,10 +306,13 @@ export function TextRow({
           value={maskedEmpty ? "" : value}
           placeholder={placeholder ?? (sensitive ? "••••••" : undefined)}
           disabled={disabled}
-          maxLength={maxLength}
+          maxLength={maxLength ?? maxBytes}
           autoComplete={sensitive ? "new-password" : "off"}
           className={monospace ? "mono" : undefined}
-          onChange={(e) => onChange(e.target.value)}
+          onChange={(e) => {
+            const next = e.target.value;
+            onChange(maxBytes !== undefined ? truncateUtf8(next, maxBytes) : next);
+          }}
         />
         {trailing}
         {sensitive && (
