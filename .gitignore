@@ -3,6 +3,7 @@
 .pioenvs/
 .piolibdeps/
 compile_commands.json
+**/.piopm
 
 # ---- 构建/运行产物 ----
 *.bin.bak
