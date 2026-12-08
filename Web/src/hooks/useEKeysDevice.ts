@@ -109,6 +109,8 @@ const EMPTY_SNAPSHOT: DeviceSnapshot = {
 
 const HEARTBEAT_INTERVAL_MS = 5000;
 const HEARTBEAT_MAX_MISSES = 3;
+/** OTA 触发后等待设备自动重启的窗口：窗口内失联不判离线。 */
+const OTA_REBOOT_WINDOW_MS = 150000;
 const LOG_LINE_LIMIT = 600;
 
 function truncateForLog(line: string): string {
@@ -167,6 +169,9 @@ export function useEKeysDevice() {
   const missedRef = useRef(0);
   const heartbeatRef = useRef<number | null>(null);
   const unsubsRef = useRef<Array<() => void>>([]);
+  /** 固件 OTA ACK 后进入“预期重启”窗口，期间心跳超时不判离线。 */
+  const rebootExpectedRef = useRef(false);
+  const rebootTimerRef = useRef<number | null>(null);
   const disconnectRef = useRef<(reason?: DeviceError) => Promise<void>>(
     async () => undefined,
   );
@@ -183,6 +188,15 @@ export function useEKeysDevice() {
     if (heartbeatRef.current !== null) {
       window.clearInterval(heartbeatRef.current);
       heartbeatRef.current = null;
+    }
+  }, []);
+
+  /** 结束“预期重启”状态并清理兜底定时器。 */
+  const clearRebootExpected = useCallback(() => {
+    rebootExpectedRef.current = false;
+    if (rebootTimerRef.current !== null) {
+      window.clearTimeout(rebootTimerRef.current);
+      rebootTimerRef.current = null;
     }
   }, []);
 
@@ -304,8 +318,12 @@ export function useEKeysDevice() {
       void sendCmd(CMD.HEARTBEAT, undefined, TIMEOUT.fast).then(
         () => {
           missedRef.current = 0;
+          /* 设备仍能回心跳 → 说明未重启（如 OTA 失败），退出预期重启态 */
+          if (rebootExpectedRef.current) clearRebootExpected();
         },
         () => {
+          /* OTA 阻塞或重启窗口内的心跳超时属预期，不计入离线判定 */
+          if (rebootExpectedRef.current) return;
           missedRef.current += 1;
           if (missedRef.current >= HEARTBEAT_MAX_MISSES) {
             void disconnectRef.current({
@@ -316,7 +334,7 @@ export function useEKeysDevice() {
         },
       );
     }, HEARTBEAT_INTERVAL_MS);
-  }, [sendCmd, stopHeartbeat]);
+  }, [clearRebootExpected, sendCmd, stopHeartbeat]);
 
   const refreshConfig = useCallback(async () => {
     const frame = await sendCmd(CMD.CONFIG_GET);
@@ -358,6 +376,7 @@ export function useEKeysDevice() {
 
   const connect = useCallback(async () => {
     if (phaseRef.current !== "idle") return;
+    clearRebootExpected();
     setError(null);
     setPhase("connecting");
     try {
@@ -367,12 +386,17 @@ export function useEKeysDevice() {
         serial.onFrame((frame) => handleFrame(frame as unknown as Frame)),
         serial.onLogLine((line) => pushLog("firmware", "info", line)),
         serial.onError((err) => {
-          if (err.kind === "deviceLost") {
-            void disconnectRef.current({
-              kind: "deviceLost",
-              message: err.message,
-            });
+          if (err.kind !== "deviceLost") return;
+          /* OTA 成功后设备主动重启导致串口消失，属预期，不报错 */
+          if (rebootExpectedRef.current) {
+            pushLog("app", "info", "device rebooted after firmware update");
+            void disconnectRef.current();
+            return;
           }
+          void disconnectRef.current({
+            kind: "deviceLost",
+            message: err.message,
+          });
         }),
       );
 
@@ -436,6 +460,7 @@ export function useEKeysDevice() {
       }
     }
   }, [
+    clearRebootExpected,
     handleFrame,
     pushLog,
     readPhase,
@@ -447,6 +472,7 @@ export function useEKeysDevice() {
 
   const disconnect = useCallback(
     async (reason?: DeviceError) => {
+      clearRebootExpected();
       const current = readPhase();
       if (current === "idle" || current === "disconnecting") {
         return;
@@ -458,7 +484,7 @@ export function useEKeysDevice() {
       if (reason) setError(reason);
       pushLog("app", "info", reason ? reason.kind : "disconnected");
     },
-    [pushLog, readPhase, setPhase, teardown],
+    [clearRebootExpected, pushLog, readPhase, setPhase, teardown],
   );
   disconnectRef.current = disconnect;
 
@@ -531,6 +557,20 @@ export function useEKeysDevice() {
   const ota = useCallback(
     async (url: string, checksum: string) => {
       await sendCmd(CMD.FIRMWARE_INFO, { url, checksum }, TIMEOUT.ota);
+      /*
+       * 固件回 ACK 后立即阻塞执行 OTA 并自动重启：进入预期重启窗口，
+       * 期间心跳超时不判离线；设备回心跳（OTA 失败）或串口断开（重启）
+       * 都会结束该状态。
+       */
+      rebootExpectedRef.current = true;
+      missedRef.current = 0;
+      if (rebootTimerRef.current !== null) {
+        window.clearTimeout(rebootTimerRef.current);
+      }
+      rebootTimerRef.current = window.setTimeout(() => {
+        rebootExpectedRef.current = false;
+        rebootTimerRef.current = null;
+      }, OTA_REBOOT_WINDOW_MS);
       return true;
     },
     [sendCmd],
@@ -670,13 +710,14 @@ export function useEKeysDevice() {
 
   useEffect(() => {
     return () => {
+      clearRebootExpected();
       stopHeartbeat();
       rejectAll("unmounted");
       const serial = serialRef.current;
       serialRef.current = null;
       if (serial) void serial.close();
     };
-  }, [rejectAll, stopHeartbeat]);
+  }, [clearRebootExpected, rejectAll, stopHeartbeat]);
 
   return {
     supported,
