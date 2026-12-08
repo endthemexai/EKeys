@@ -24,6 +24,16 @@ namespace ekeys
         constexpr size_t kMaxStrChanges = 5;
         constexpr size_t kMaxMaskChanges = 2;
 
+        /* 与渲染 / UI 侧取值域保持一致，避免 App 下发脏值污染持久化配置 */
+        constexpr int kRgbModeMax = 8;       /* RGBLightControl::RGB_SOUND_MODE */
+        constexpr int kRgbClickModeMax = 2;  /* 0 关 / 1 单色 / 2 渐变 */
+        constexpr int kPowerModeMax = 3;     /* 3 深休眠预留（当前按 0 处理） */
+
+        int clampInt(int v, int lo, int hi)
+        {
+            return v < lo ? lo : (v > hi ? hi : v);
+        }
+
         /*
          * 变更列表直接用 pair 存储，可整体交给
          * Configuration::saveSettings(kvs, count) 批量持久化
@@ -140,6 +150,7 @@ namespace ekeys
         /* ---- RGB ---- */
         if (!cfg["rgb_mode"].isNull()) {
             int v = cfg["rgb_mode"].as<int>();
+            v = clampInt(v, 0, kRgbModeMax);
             if (s.rgb_mode != v) {
                 LOG_INFO("CFG_SET", "rgb_mode: %u -> %d", s.rgb_mode, v);
                 s.rgb_mode = static_cast<uint8_t>(v);
@@ -151,6 +162,7 @@ namespace ekeys
         }
         if (!cfg["rgb_single_color"].isNull()) {
             int v = cfg["rgb_single_color"].as<int>();
+            v = clampInt(v, 0, 255);
             if (s.rgb_single_color != v) {
                 LOG_INFO("CFG_SET", "rgb_single_color: %u -> %d",
                          s.rgb_single_color, v);
@@ -163,6 +175,7 @@ namespace ekeys
         }
         if (!cfg["rgb_click_mode"].isNull()) {
             int v = cfg["rgb_click_mode"].as<int>();
+            v = clampInt(v, 0, kRgbClickModeMax);
             if (s.rgb_click_mode != v) {
                 LOG_INFO("CFG_SET", "rgb_click_mode: %u -> %d",
                          s.rgb_click_mode, v);
@@ -175,6 +188,7 @@ namespace ekeys
         }
         if (!cfg["rgb_brightness"].isNull()) {
             int v = cfg["rgb_brightness"].as<int>();
+            v = clampInt(v, 0, 100);
             if (s.rgb_brightness != v) {
                 LOG_INFO("CFG_SET", "rgb_brightness: %u -> %d",
                          s.rgb_brightness, v);
@@ -226,6 +240,7 @@ namespace ekeys
         /* ---- 音频 ---- */
         if (!cfg["device_volume"].isNull()) {
             int v = cfg["device_volume"].as<int>();
+            v = clampInt(v, 0, 100);
             if (s.device_volume != v) {
                 LOG_INFO("CFG_SET", "device_volume: %u -> %d",
                          s.device_volume, v);
@@ -238,6 +253,7 @@ namespace ekeys
         }
         if (!cfg["audio_enable"].isNull()) {
             int v = cfg["audio_enable"].as<int>();
+            v = (v != 0) ? 1 : 0;
             if (s.audio_enable != v) {
                 LOG_INFO("CFG_SET", "audio_enable: %u -> %d",
                          s.audio_enable, v);
@@ -250,6 +266,7 @@ namespace ekeys
         }
         if (!cfg["power_mode"].isNull()) {
             int v = cfg["power_mode"].as<int>();
+            v = clampInt(v, 0, kPowerModeMax);
             if (s.power_mode != v) {
                 LOG_INFO("CFG_SET", "power_mode: %u -> %d", s.power_mode, v);
                 s.power_mode = static_cast<uint8_t>(v);
