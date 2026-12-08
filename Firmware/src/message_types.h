@@ -133,8 +133,8 @@ namespace ekeys
         DisplayMessageType type{DisplayMessageType::SettingUpdate};
 
         char time_text[16]{};       /* TimeUpdate："HH:MM:SS" + '\0' */
-        char date_text[16]{};       /* TimeUpdate：UI 直接显示文本（"09月08日"/"SEP 08"），未同步为空串 */
-        char week_text[12]{};       /* TimeUpdate：UI 直接显示文本（"星期一"/"MON"），未同步为空串 */
+        char date_text[16]{};       /* TimeUpdate：UI 直接显示文本（"11月28日"/"NOV 28"），未同步用默认日期 */
+        char week_text[12]{};       /* TimeUpdate：UI 直接显示文本（"星期六"/"SAT"），未同步用默认星期 */
         uint8_t action{0};          /* ActionInput：LV_KEY_* 或 kMatrixKeyActionBase + key_id */
         uint32_t key_value{0};      /* KeyInput：按键位掩码（RGB 高亮，阶段 06） */
         uint8_t navigate_target{0}; /* Navigate：ui_screen_tag_t */

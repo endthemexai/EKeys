@@ -70,6 +70,57 @@ namespace ekeys
                      static_cast<unsigned>(s));
         }
 
+        /* ---- 日期/星期文案（同步后按真实时间、未同步用默认日期） ---- */
+        const char *const kMonthEn[12] = {
+            "JAN", "FEB", "MAR", "APR", "MAY", "JUN",
+            "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"};
+        const char *const kWeekEn[7] = {
+            "SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"};
+        const char *const kWeekZh[7] = {
+            "星期日", "星期一", "星期二", "星期三",
+            "星期四", "星期五", "星期六"};
+
+        /* NTP 未同步时的默认日期：2026-11-28（星期六，0=周日） */
+        constexpr int kDefaultDateMonth = 11;
+        constexpr int kDefaultDateDay = 28;
+        constexpr int kDefaultDateWeekday = 6;
+
+        void formatDateWeekText(DisplayMessage &msg, int month, int day,
+                                int weekday, uint8_t lang)
+        {
+            if (lang == 1)
+            {
+                /* 英文："NOV 28" / "SAT" */
+                if (month >= 1 && month <= 12)
+                {
+                    snprintf(msg.date_text, sizeof(msg.date_text), "%s %02d",
+                             kMonthEn[month - 1], day);
+                }
+                if (weekday >= 0 && weekday < 7)
+                {
+                    snprintf(msg.week_text, sizeof(msg.week_text), "%s",
+                             kWeekEn[weekday]);
+                }
+            }
+            else
+            {
+                /* 中文（默认）："11月28日" / "星期六" */
+                snprintf(msg.date_text, sizeof(msg.date_text), "%02d月%02d日",
+                         month, day);
+                if (weekday >= 0 && weekday < 7)
+                {
+                    snprintf(msg.week_text, sizeof(msg.week_text), "%s",
+                             kWeekZh[weekday]);
+                }
+            }
+        }
+
+        void formatDefaultDateWeekText(DisplayMessage &msg, uint8_t lang)
+        {
+            formatDateWeekText(msg, kDefaultDateMonth, kDefaultDateDay,
+                               kDefaultDateWeekday, lang);
+        }
+
         int clampInt(int v, int lo, int hi)
         {
             return (v < lo) ? lo : (v > hi) ? hi
@@ -544,6 +595,9 @@ namespace ekeys
             {
                 formatUptimeString(msg.time_text,
                                    sizeof(msg.time_text), now);
+                /* 未同步：日期/星期回退到默认日期 */
+                formatDefaultDateWeekText(
+                    msg, Configuration::instance().settings().ui_lang);
             }
             else
             {
@@ -551,40 +605,9 @@ namespace ekeys
                 struct tm tm_now;
                 if (getLocalTime(&tm_now, 20))
                 {
-                    const uint8_t lang =
-                        ekeys::Configuration::instance().settings().ui_lang;
-                    if (lang == 1)
-                    {
-                        /* 英文："SEP 08" / "MON" */
-                        static const char *const kMonthEn[12] = {
-                            "JAN", "FEB", "MAR", "APR", "MAY", "JUN",
-                            "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"};
-                        static const char *const kWeekEn[7] = {
-                            "SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"};
-                        const int mm = tm_now.tm_mon + 1;
-                        snprintf(msg.date_text, sizeof(msg.date_text),
-                                 "%s %02d", kMonthEn[mm - 1], tm_now.tm_mday);
-                        if (tm_now.tm_wday >= 0 && tm_now.tm_wday < 7)
-                        {
-                            snprintf(msg.week_text, sizeof(msg.week_text),
-                                     "%s", kWeekEn[tm_now.tm_wday]);
-                        }
-                    }
-                    else
-                    {
-                        /* 中文（默认）："09月08日" / "星期一" */
-                        static const char *const kWeekZh[7] = {
-                            "星期日", "星期一", "星期二", "星期三",
-                            "星期四", "星期五", "星期六"};
-                        snprintf(msg.date_text, sizeof(msg.date_text),
-                                 "%02d月%02d日",
-                                 tm_now.tm_mon + 1, tm_now.tm_mday);
-                        if (tm_now.tm_wday >= 0 && tm_now.tm_wday < 7)
-                        {
-                            snprintf(msg.week_text, sizeof(msg.week_text),
-                                     "%s", kWeekZh[tm_now.tm_wday]);
-                        }
-                    }
+                    formatDateWeekText(
+                        msg, tm_now.tm_mon + 1, tm_now.tm_mday, tm_now.tm_wday,
+                        Configuration::instance().settings().ui_lang);
                 }
             }
             postMessage(msg);
