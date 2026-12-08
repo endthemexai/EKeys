@@ -224,7 +224,8 @@ namespace ekeys
             static_cast<uint8_t>(ini.GetLongValue("display", "tft_brightness", 80));
 
         settings_.device_volume =
-            static_cast<uint8_t>(ini.GetLongValue("audio", "device_volume", 0));
+            /* 缺省 60%，与 Web 配置台默认值一致 */
+            static_cast<uint8_t>(ini.GetLongValue("audio", "device_volume", 60));
         settings_.audio_enable =
             /* 缺省视为开启：0 是旧占位默认值，若沿用会在实现音频开关后让存量设备静默 */
             static_cast<uint8_t>(ini.GetLongValue("audio", "audio_enable", 1));
