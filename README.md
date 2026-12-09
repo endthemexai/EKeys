@@ -12,9 +12,11 @@
 [![C++](https://img.shields.io/badge/language-C%2B%2B17-00599C.svg)](https://isocpp.org/)
 [![React](https://img.shields.io/badge/Web%20Configurator-React%2018-61DAFB.svg)](https://react.dev/)
 
-基于 **ESP32-S3-WROOM-1 (N16R8)** 的多功能宏键盘工程：11 键矩阵 + EC11 旋钮 + SPI LCD + WS2812B 灯带，支持 USB HID / BLE 双键盘、LVGL 图形界面、Wi-Fi 配网与桌面 App 双向联动；配套 **Web 配置台**（Web Serial），浏览器直连设备即可完成键映射、灯效、音频与固件升级配置。
+基于 **ESP32-S3-WROOM-1 (N16R8)** 的多功能宏键盘工程：11 键矩阵 + EC11 旋钮 + SPI LCD + WS2812B 灯带，支持 USB HID / BLE 双键盘、LVGL 图形界面、Wi-Fi 配网与桌面 App 双向联动；配套 **Web 配置台**（Web Serial）与开源桌面 App [EKeysApp](https://github.com/endthemexai/EKeysApp)（Rust + egui），直连设备即可完成键映射、灯效、音频与固件升级配置。
 
 当前版本：固件 `0.6.0` ｜ 通信协议 `1.0` ｜ Web 配置台 `0.6.0`。
+
+> 说明：本文档所列功能均为作者实际在用的功能。麦克风硬件已板载预留，但麦克风相关功能尚未开发。
 
 > 本项目基于 [ZhiFun/FunModularKeyboard](https://github.com/ZhiFun/FunModularKeyboard)（AGPL-3.0）修改而来，以 **AGPL-3.0** 发布。许可证全文与衍生声明见文末 [许可证](#许可证) 章节。
 
@@ -22,7 +24,7 @@
 
 ## 1. 项目概览
 
-EKeys 是一块面向桌面 / 平板场景的键盘主控：既可以当普通 HID 键盘使用，也可以通过 Wi-Fi / USB 与桌面 App（`EKeysApp`）通信，在 8 套 Profile 中一键切换键映射、灯光、主题，并在屏幕上显示 PC 状态。
+EKeys 是一块面向桌面 / 平板场景的键盘主控：既可以当普通 HID 键盘使用，也可以通过 Wi-Fi / USB 与桌面 App（[EKeysApp](https://github.com/endthemexai/EKeysApp)，Rust + egui）通信，在 8 套 Profile 中一键切换键映射、灯光、主题，并在屏幕上显示 PC 状态。
 
 固件主流程、LVGL 界面、网络协议与 OTA 已可用，项目处于持续迭代阶段。固件各模块细节见 [Firmware/README.md](Firmware/README.md)，Web 配置台介绍见 [第 7 节](#7-web-配置台)。
 
@@ -45,7 +47,7 @@ EKeys 是一块面向桌面 / 平板场景的键盘主控：既可以当普通 H
 | 扩展输入 | 预留 I2C 接口：ModA `0x06`（旋钮 + 滑动电位器）、ModB `0x08`（机械旋钮），当前固件未启用 |
 | 显示   | SPI LCD NV3007，428×142，Arduino\_GFX 驱动             |
 | 灯光   | WS2812B ×11                                        |
-| 音频   | I2S：MAX98357 功放 + ICS43434 麦克风                     |
+| 音频   | I2S：MAX98357 功放 + ICS43434 麦克风（麦克风硬件已板载，相关功能暂未开发）  |
 | 触屏   | **无**（UI 仅由旋钮 + 矩阵键操作，触屏按钮为预留扩展）                   |
 
 引脚定义见 [Firmware/PINOUT.md](Firmware/PINOUT.md)。
@@ -230,13 +232,48 @@ npm run preview
 
 ***
 
-## 8. 文档索引
+## 8. 桌面 App（EKeysApp）
+
+配套桌面端 App 已开源：<https://github.com/endthemexai/EKeysApp>（MIT 许可），基于 **Rust + egui**（eframe 0.33）构建，当前版本 `0.1.0`，与固件、Web 配置台共用同一套 JSON 行协议（`v1.0`，见 [Firmware/desktop-app-protocol.md](Firmware/desktop-app-protocol.md)）。默认通过 USB CDC 串口（115200）连接设备，也支持 TCP `30000` / UDP 广播发现 `30001` 局域网链路。
+
+### 8.1 功能
+
+- **连接管理**：串口连接、CH340 等桥接芯片自动识别与警告、心跳保活、断线自动重连、启动自动连接上次端口
+- **全量配置读写**：覆盖 25 项设备配置，支持增量下发
+- **7 个功能页**：设备、键映射、灯效、WiFi、音效板（音频上传 + 按键绑定 + 试播）、日志、关于
+- **键映射编辑**：FUN 组合键、Profile 名称 / 自定义图标，本地编辑后一键同步
+- **OTA 升级**：局域网下发固件并做 MD5 校验
+- **PC 状态与音乐状态推送**：定时推送 Lock / CPU / 内存等状态与「正在播放」信息（可在本地开关，默认关闭）；设备音乐页的旋钮 / 按键控制转发为 Windows 系统媒体键
+- **日志**：协议 / 固件 / 应用三类日志分色展示，支持过滤与搜索
+- **其他**：敏感字段自动脱敏、本地偏好持久化、中英双语 + 深浅双主题、快捷键（`F5` 刷新配置、`Ctrl+1~7` 切换页面）
+
+### 8.2 平台支持与获取
+
+| 平台                | 状态       | 说明                                       |
+| ----------------- | -------- | ---------------------------------------- |
+| Windows 10/11 x64 | ✅ 已验证    | 主开发目标；PC 状态 / 音乐状态推送依赖 Windows API      |
+| Windows 11 ARM64  | ⚠️ 理论可编译 | 未实测                                      |
+| macOS             | ⚠️ 仅编译验证 | PC 状态 / 音乐状态推送不可用，其余功能正常                 |
+| Linux             | ⚠️ 仅编译验证 | 运行时需加入 `dialout` 组；推送功能需补全               |
+
+- **直接下载**：App 仓库 `build/` 目录提供现成的 Windows 版 `EKeysPad.exe`（未签名，SmartScreen 拦截时点「更多信息 → 仍要运行」）
+- **自行构建**：Rust stable（MSRV 1.85），Windows 需 VS Build Tools 2022（C++ 工作负载）：
+
+```bash
+cargo build --release
+# 产物位于 target/release/EKeysPad.exe
+```
+
+***
+
+## 9. 文档索引
 
 | 文档                                                                   | 内容           |
 | -------------------------------------------------------------------- | ------------ |
 | [Firmware/README.md](Firmware/README.md)                             | 固件功能、模块与开发说明 |
 | [Firmware/PINOUT.md](Firmware/PINOUT.md)                             | 引脚定义与功能对应    |
 | [Firmware/desktop-app-protocol.md](Firmware/desktop-app-protocol.md) | 桌面 App 通信协议  |
+| [EKeysApp 仓库](https://github.com/endthemexai/EKeysApp)                | 配套桌面 App（Rust + egui，MIT） |
 
 ***
 
@@ -247,6 +284,7 @@ npm run preview
 - **浏览器找不到设备**：Web Serial 仅 Chrome / Edge 89+，且需 `https://` 或 `localhost` 环境。
 - **一键烧录失败**：确认浏览器为 Chrome / Edge 桌面版且页面在 `https://` 或 `localhost` 下；若设备已有旧固件，先按住 BOOT 复位进入下载模式；烧录中不要拔线。
 - **OTA 升级失败**：检查固件 URL 可访问、MD5 与文件一致；校验失败不会覆盖原固件。
+- **桌面 App 连接后没反应**：确认固件版本 ≥ `0.6.0`、协议版本为 `v1.0`；CH340 等 WCH 桥接芯片端口无法与固件协议正常通信，请使用板载 ESP32-S3 原生 USB 口。
 
 ***
 
@@ -275,6 +313,6 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 See LICENSE for the full terms.
 ```
 
-本版本由 EndTheme 于 2026 年基于上游修改：重构为分层架构，重做 LVGL 界面与输入路由，新增 BLE HID、8 套 Profile、桌面 App 协议与 OTA。完整差异见 Git 历史。
+本版本由 EndTheme 于 2026 年基于上游修改：重构为分层架构，重做 LVGL 界面与输入路由，新增 BLE HID、8 套 Profile、桌面 App 协议与 OTA。
 
 对外分发二进制或以网络服务方式提供修改版时，须一并提供完整对应源码；衍生作品继续以 AGPL-3.0 授权。

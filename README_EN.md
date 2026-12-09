@@ -12,9 +12,11 @@
 [![C++](https://img.shields.io/badge/language-C%2B%2B17-00599C.svg)](https://isocpp.org/)
 [![React](https://img.shields.io/badge/Web%20Configurator-React%2018-61DAFB.svg)](https://react.dev/)
 
-A multifunctional macro keyboard project based on the **ESP32-S3-WROOM-1 (N16R8)**: an 11-key matrix + EC11 rotary encoder + SPI LCD + WS2812B LED strip, supporting dual USB HID / BLE keyboards, an LVGL graphical interface, Wi-Fi provisioning, and two-way integration with a desktop app. It ships with a **Web configurator** (Web Serial) — connect the device directly from your browser to configure keymaps, lighting effects, audio, and firmware upgrades.
+A multifunctional macro keyboard project based on the **ESP32-S3-WROOM-1 (N16R8)**: an 11-key matrix + EC11 rotary encoder + SPI LCD + WS2812B LED strip, supporting dual USB HID / BLE keyboards, an LVGL graphical interface, Wi-Fi provisioning, and two-way integration with a desktop app. It ships with a **Web configurator** (Web Serial) and an open-source desktop app [EKeysApp](https://github.com/endthemexai/EKeysApp) (Rust + egui) — connect the device directly to configure keymaps, lighting effects, audio, and firmware upgrades.
 
 Current versions: firmware `0.6.0` ｜ communication protocol `1.0` ｜ web configurator `0.6.0`.
+
+> Note: all features listed in this document are the ones the author actually uses. The microphone hardware is on board as a reserve, but microphone-related features have not been developed yet.
 
 > This project is derived from [ZhiFun/FunModularKeyboard](https://github.com/ZhiFun/FunModularKeyboard) (AGPL-3.0) and is released under **AGPL-3.0**. See the [License](#license) section at the end for the full license and derivative-work notices.
 
@@ -22,7 +24,7 @@ Current versions: firmware `0.6.0` ｜ communication protocol `1.0` ｜ web conf
 
 ## 1. Project Overview
 
-EKeys is a keyboard controller for desktop / tablet scenarios: it works as a regular HID keyboard, and can also communicate with the desktop app (`EKeysApp`) over Wi-Fi / USB to switch keymaps, lighting, and themes across 8 profiles with one tap, while displaying PC status on its screen.
+EKeys is a keyboard controller for desktop / tablet scenarios: it works as a regular HID keyboard, and can also communicate with the desktop app ([EKeysApp](https://github.com/endthemexai/EKeysApp), Rust + egui) over Wi-Fi / USB to switch keymaps, lighting, and themes across 8 profiles with one tap, while displaying PC status on its screen.
 
 The firmware main flow, LVGL interface, network protocol, and OTA are all functional, and the project is under active development. See [Firmware/README.md](Firmware/README.md) for firmware module details, and [Section 7](#7-web-configurator) for the web configurator.
 
@@ -45,7 +47,7 @@ The photos above show the actual device; keycaps and switches are matched to per
 | Extended input | Reserved I2C interface: ModA `0x06` (encoder + slide potentiometer), ModB `0x08` (mechanical encoder); not yet enabled in current firmware |
 | Display | SPI LCD NV3007, 428×142, Arduino_GFX driver |
 | Lighting | WS2812B ×11 |
-| Audio | I2S: MAX98357 amplifier + ICS43434 microphone |
+| Audio | I2S: MAX98357 amplifier + ICS43434 microphone (microphone hardware is on board; related features not yet developed) |
 | Touchscreen | **None** (UI is operated via the encoder + matrix keys; touch buttons are reserved for future expansion) |
 
 See [Firmware/PINOUT.md](Firmware/PINOUT.md) for pin definitions.
@@ -230,13 +232,48 @@ npm run preview
 
 ***
 
-## 8. Documentation Index
+## 8. Desktop App (EKeysApp)
+
+The companion desktop app is open source: <https://github.com/endthemexai/EKeysApp> (MIT license), built with **Rust + egui** (eframe 0.33), currently at `0.1.0`. It shares the same line-delimited JSON protocol (`v1.0`) with the firmware and the web configurator (see [Firmware/desktop-app-protocol.md](Firmware/desktop-app-protocol.md)). It connects to the device over USB CDC serial (115200) by default, and also supports the TCP `30000` / UDP broadcast discovery `30001` LAN links.
+
+### 8.1 Features
+
+- **Connection management**: serial connection, auto-detection of bridge chips like CH340 with warnings, heartbeat keep-alive, auto-reconnect, auto-connect to the last port on startup
+- **Full config read/write**: covers 25 device settings, supports incremental writes
+- **7 pages**: Device, Keymap, Lighting, Wi-Fi, sound pad (audio upload + key binding + preview), Logs, About
+- **Keymap editing**: FUN combos, profile names / custom icons, one-tap sync after local edits
+- **OTA upgrade**: push firmware over LAN with MD5 verification
+- **PC status & music status push**: periodically pushes lock / CPU / memory status and "now playing" info (toggleable locally, off by default); the device music page's knob / keys are forwarded as Windows system media keys
+- **Logs**: protocol / firmware / app logs shown in separate colors, with filtering and search
+- **Extras**: auto-masking of sensitive fields, persisted local preferences, Chinese/English UI + dark / light themes, shortcuts (`F5` refresh config, `Ctrl+1~7` switch pages)
+
+### 8.2 Platforms & Download
+
+| Platform | Status | Notes |
+| ---- | ---- | ---- |
+| Windows 10/11 x64 | ✅ Verified | Primary development target; PC status / music status push relies on Windows APIs |
+| Windows 11 ARM64 | ⚠️ Should compile | Untested |
+| macOS | ⚠️ Compile-verified only | PC status / music status push unavailable, everything else works |
+| Linux | ⚠️ Compile-verified only | Add the user to the `dialout` group at runtime; push features need porting |
+
+- **Prebuilt binary**: the app repo's `build/` folder ships a ready-to-use Windows `EKeysPad.exe` (unsigned; if SmartScreen blocks it, click "More info → Run anyway")
+- **Build from source**: Rust stable (MSRV 1.85); Windows needs VS Build Tools 2022 (C++ workload):
+
+```bash
+cargo build --release
+# Output at target/release/EKeysPad.exe
+```
+
+***
+
+## 9. Documentation Index
 
 | Document | Content |
 | ---- | ---- |
 | [Firmware/README.md](Firmware/README.md) | Firmware features, modules & development guide |
 | [Firmware/PINOUT.md](Firmware/PINOUT.md) | Pin definitions & functions |
 | [Firmware/desktop-app-protocol.md](Firmware/desktop-app-protocol.md) | Desktop app communication protocol |
+| [EKeysApp repository](https://github.com/endthemexai/EKeysApp) | Companion desktop app (Rust + egui, MIT) |
 
 ***
 
@@ -247,6 +284,7 @@ npm run preview
 - **Browser can't find the device**: Web Serial only works on Chrome / Edge 89+ and requires an `https://` or `localhost` context.
 - **One-click flash fails**: make sure you use desktop Chrome / Edge and the page is served over `https://` or `localhost`; if an older firmware is installed, hold BOOT while resetting to enter download mode; do not unplug the cable during flashing.
 - **OTA upgrade fails**: check that the firmware URL is reachable and the MD5 matches the file; the original firmware is not overwritten if verification fails.
+- **Desktop app connects but nothing happens**: confirm firmware ≥ `0.6.0` and protocol version `v1.0`; CH340 / WCH bridge-chip ports cannot speak the firmware protocol — use the board's native ESP32-S3 USB port.
 
 ***
 
@@ -275,6 +313,6 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 See LICENSE for the full terms.
 ```
 
-This version was modified from upstream by EndTheme in 2026: refactored into a layered architecture, rebuilt the LVGL UI and input routing, and added BLE HID, 8 profiles, the desktop app protocol, and OTA. See the Git history for the full diff.
+This version was modified from upstream by EndTheme in 2026: refactored into a layered architecture, rebuilt the LVGL UI and input routing, and added BLE HID, 8 profiles, the desktop app protocol, and OTA.
 
 When distributing binaries externally or offering a modified version as a network service, the complete corresponding source code must be provided; derivative works remain licensed under AGPL-3.0.

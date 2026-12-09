@@ -2,6 +2,8 @@
 
 > 本文按当前固件源码整理，面向需要与 EKeys 通信的桌面 App 开发者。
 >
+> 官方桌面 App 实现见 [endthemexai/EKeysApp](https://github.com/endthemexai/EKeysApp)（Rust + egui，MIT，协议 `v1.0`）。
+>
 > 仓库地址：<https://github.com/endthemexai/EKeys> ｜ Gitee 镜像：<https://gitee.com/EndTheme/EKeys>
 >
 > 固件：ESP32-S3 N16R8（`0.6.0`），协议实现位于 [`src/protocol/`](./src/protocol/)。
