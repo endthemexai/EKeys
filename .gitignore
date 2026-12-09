@@ -31,6 +31,8 @@ Web/node_modules/
 Web/dist/
 Web/.vite/
 Web/*.tsbuildinfo
+# 烧录镜像为构建产物（npm run sync:firmware 生成），manifest.json 保留
+Web/public/firmware/*.bin
 
 # ---- 系统文件 ----
 Thumbs.db

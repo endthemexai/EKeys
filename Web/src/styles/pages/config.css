@@ -691,6 +691,155 @@
 }
 
 /* ============================================================
+   FlashPanel：一键烧录
+   ============================================================ */
+
+/* 头部就绪状态徽标 */
+.flash-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.flash-status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+.flash-status--ok {
+  background: color-mix(in srgb, var(--ok-fg, #16a34a) 16%, transparent);
+  color: var(--ok-fg, #16a34a);
+}
+
+.flash-status--warn {
+  background: color-mix(in srgb, var(--warn-fg, #8a5300) 16%, transparent);
+  color: var(--warn-fg, #8a5300);
+}
+
+.flash-status--busy {
+  background: var(--surface-2, rgba(255, 255, 255, 0.02));
+  color: var(--text-muted, #9aa3b2);
+}
+
+/* 烧录步骤：mono 序号徽标 + 描述 */
+.flash-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+  counter-reset: flash-step;
+}
+
+.flash-steps li {
+  position: relative;
+  padding-left: 38px;
+  font-size: 13px;
+  line-height: 1.6;
+  min-width: 0;
+}
+
+.flash-steps li::before {
+  counter-increment: flash-step;
+  content: counter(flash-step, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  top: 1px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: 6px;
+  padding: 1px 6px;
+}
+
+/* 注意事项：弱化标记列表 */
+.flash-notes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.flash-notes li {
+  position: relative;
+  padding-left: 16px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  min-width: 0;
+}
+
+.flash-notes li::before {
+  content: "›";
+  position: absolute;
+  left: 2px;
+  top: 0;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--fg-muted, #5b5b58);
+}
+
+/* 注意事项卡片横跨两列 */
+.flash-card--wide { grid-column: 1 / -1; }
+
+@media (max-width: 860px) {
+  .settings-panel__grid .flash-card--wide { grid-column: auto; }
+}
+
+/* ============================================================
+   ESP Web Tools 主题适配
+   - 触发按钮：子元素以 slot="activate" 接管内置 Connect 按钮，
+     使用配置台自己的 .btn--primary 样式。
+   - 弹窗（ewt-install-dialog / ewt-no-port-picked-dialog）挂在
+     document.body 的光 DOM 上，主题色经 --md-sys-color-* 变量
+     继承进其 shadow DOM；这里在宿主元素上整体映射为应用令牌，
+     随配置台深 / 浅色主题自动切换。
+   ============================================================ */
+
+esp-web-install-button {
+  display: inline-flex;
+}
+
+ewt-install-dialog,
+ewt-no-port-picked-dialog {
+  /* 字体跟随配置台 */
+  --roboto-font: var(--font-sans);
+  --md-ref-typeface-plain: var(--font-sans);
+  --md-ref-typeface-brand: var(--font-sans);
+
+  /* 主色：操作按钮 / 链接 / 进度 / 复选框 */
+  --md-sys-color-primary: var(--accent-text);
+  --md-sys-color-on-primary: #ffffff;
+  --md-sys-color-secondary-container: var(--accent-soft);
+
+  /* 弹窗表面 / 文字 / 分隔线 */
+  --md-sys-color-surface: var(--bg-elev);
+  --md-sys-color-surface-container: var(--bg-elev);
+  --md-sys-color-surface-container-high: var(--bg-elev);
+  --md-sys-color-surface-container-highest: var(--surface-2);
+  --md-sys-color-on-surface: var(--fg);
+  --md-sys-color-on-surface-variant: var(--fg-muted);
+  --md-sys-color-outline-variant: var(--border-soft);
+  --md-sys-color-scrim: #000000;
+
+  --text-color: var(--fg-muted);
+  --danger-color: #db4437;
+}
+
+/* ============================================================
    LogPanel：4 通道表格
    ============================================================ */
 

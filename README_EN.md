@@ -137,9 +137,28 @@ EKeys/
 
 ***
 
-## 6. Build & Flash
+## 6. First Flash
 
-> Prerequisites: install [PlatformIO Core](https://platformio.org/install/cli) (or VS Code + PlatformIO IDE); Windows 10+ is usually driver-free. If the serial port is not recognized, try a different data cable or port.
+> One-click flashing targets **blank boards** for the first flash; boards that already have firmware must enter download mode first (hold BOOT while resetting, or click "Reset into download mode" on the Flash tab of the Web configurator).
+
+### 6.1 Method 1: One-click flash in the browser (recommended, no tools to install)
+
+Open the Web configurator (desktop Chrome / Edge required, over `https://` or `localhost`; for local development see [Section 7](#7-web-configurator), or use the published online configurator) and switch to the "Flash" tab:
+
+1. **Blank board**: hold the BOOT key, plug in the USB data cable, then release BOOT — the board enters download mode
+2. Click "Connect & flash" and pick the EKeys serial port in the dialog
+3. Wait for the write to finish (about 1–3 minutes); the device reboots automatically
+
+Notes:
+
+- The browser writes 5 images: bootloader (`0x0`), partition table (`0x8000`), otadata (`0xE000`), app firmware (`0x20000`) and the SPIFFS filesystem (`0x620000`)
+- Only check "Erase entire flash before install" if the device fails to boot or must be fully reset — it wipes config, keymaps and the filesystem
+- Only for ESP32-S3-WROOM-1 N16R8 (16MB flash / 8MB PSRAM); other variants are not supported
+- If the board already has firmware (re-flash), hold BOOT while resetting to enter download mode, or click "Reset into download mode" on the Flash tab, then click "Connect & flash"
+
+### 6.2 Method 2: PlatformIO development flashing (after entering download mode)
+
+> Prerequisites: install [PlatformIO Core](https://platformio.org/install/cli) (or VS Code + PlatformIO IDE); Windows 10+ is usually driver-free. If the serial port is not recognized, try a different data cable or port. For boards that already have firmware, hold BOOT while resetting to enter download mode before flashing.
 
 ```bash
 # Get the source code
@@ -173,7 +192,7 @@ The `Web/` directory contains the browser-based configurator: no desktop app nee
 - **Keymap**: visual key editor with multi-layer (Layer) switching and key binding selection
 - **Lighting**: lighting mode, color, and speed configuration
 - **Audio**: sound file list management and chunked upload (Base64 chunked transfer)
-- **Firmware**: firmware version view & OTA upgrade
+- **Flash**: firmware info view, browser one-click first flash for blank boards (ESP Web Tools, see [Section 6](#6-first-flash)), and re-flashing during development via download mode
 - **Logs**: real-time device serial log viewer
 - **About**: project & protocol info
 
@@ -226,6 +245,7 @@ npm run preview
 - **Serial port sends but never receives**: TinyUSB CDC requires the host to assert DTR (in Rust's `serialport`, call `write_data_terminal_ready(true)`; pyserial asserts it by default). Prefer matching USB VID `0x303A` during enumeration.
 - **Device won't boot after flashing**: confirm Flash is `DIO@80MHz` and `board_upload.offset_address = 0x20000`; do not modify `partitions-16MB.csv`.
 - **Browser can't find the device**: Web Serial only works on Chrome / Edge 89+ and requires an `https://` or `localhost` context.
+- **One-click flash fails**: make sure you use desktop Chrome / Edge and the page is served over `https://` or `localhost`; if an older firmware is installed, hold BOOT while resetting to enter download mode; do not unplug the cable during flashing.
 - **OTA upgrade fails**: check that the firmware URL is reachable and the MD5 matches the file; the original firmware is not overwritten if verification fails.
 
 ***

@@ -11,7 +11,7 @@ import { SettingsPanel } from "./panels/SettingsPanel";
 import { KeymapPanel } from "./panels/KeymapPanel";
 import { LightingPanel } from "./panels/LightingPanel";
 import { AudioPanel } from "./panels/AudioPanel";
-import { FirmwarePanel } from "./panels/FirmwarePanel";
+import { FlashPanel } from "./panels/FlashPanel";
 import { LogPanel } from "./panels/LogPanel";
 import { AboutPanel } from "./panels/AboutPanel";
 
@@ -20,7 +20,7 @@ const TABS = [
   "keymap",
   "lighting",
   "audio",
-  "firmware",
+  "flash",
   "log",
   "about",
 ] as const;
@@ -90,8 +90,8 @@ export default function App({ onMounted }: { onMounted?: () => void }) {
       <LightingPanel device={device} />
     ) : tab === "audio" ? (
       <AudioPanel device={device} />
-    ) : tab === "firmware" ? (
-      <FirmwarePanel device={device} />
+    ) : tab === "flash" ? (
+      <FlashPanel device={device} />
     ) : tab === "log" ? (
       <LogPanel device={device} />
     ) : (

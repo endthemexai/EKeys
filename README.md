@@ -137,9 +137,28 @@ EKeys/
 
 ***
 
-## 6. 构建与烧录
+## 6. 首次烧录
 
-> 前置：安装 [PlatformIO Core](https://platformio.org/install/cli)（或 VS Code + PlatformIO IDE）；Windows 10+ 通常免驱，若无法识别串口请更换数据线或端口。
+> 一键烧录面向**空白主控板**的首次烧录；已烧录过固件的板子需先进入下载模式（按住 BOOT 复位，或在 Web 配置台「烧录」页点击「复位进入下载模式」）。
+
+### 6.1 方式一：浏览器一键烧录（推荐，无需安装任何工具）
+
+打开 Web 配置台（需 Chrome / Edge 桌面版、`https://` 或 `localhost` 环境；本地运行方式见 [第 7 节](#7-web-配置台)，或直接访问项目发布的线上配置台），切换到「烧录」页：
+
+1. **空白主控板**：按住 BOOT 键再插入 USB 数据线连接电脑，然后松开 BOOT 键，即进入下载模式
+2. 点击「连接并烧录」，在弹出的串口选择框中选择 EKeys 对应的端口
+3. 等待写入完成（约 1~3 分钟），完成后设备自动重启
+
+说明：
+
+- 一键烧录会在浏览器里完整写入 5 个镜像：bootloader（`0x0`）、分区表（`0x8000`）、otadata（`0xE000`）、应用固件（`0x20000`）与 SPIFFS 文件系统（`0x620000`）
+- 「烧录前擦除全部 Flash」仅在设备无法启动或需要彻底重置时勾选，会清除配置、键位方案与文件系统
+- 仅适用于 ESP32-S3-WROOM-1 N16R8（16MB Flash / 8MB PSRAM），其它型号不可用
+- 若设备中已有旧固件（再次烧录），先按住 BOOT 键复位进入下载模式，或在「烧录」页点击「复位进入下载模式」，再点击「连接并烧录」
+
+### 6.2 方式二：PlatformIO 开发烧录（进入下载模式后使用）
+
+> 前置：安装 [PlatformIO Core](https://platformio.org/install/cli)（或 VS Code + PlatformIO IDE）；Windows 10+ 通常免驱，若无法识别串口请更换数据线或端口。已烧录过固件的板子，烧录前请先按住 BOOT 键复位进入下载模式。
 
 ```bash
 # 获取源码
@@ -173,7 +192,7 @@ pio device monitor -b 115200
 - **键映射**：可视化键位编辑器，支持多层（Layer）切换与按键绑定选择
 - **灯效**：灯效模式、颜色与速度配置
 - **音频**：音效文件列表管理与分块上传（Base64 分片传输）
-- **固件**：固件版本查看与 OTA 升级
+- **烧录**：固件信息查看、空白主控板首次一键烧录（ESP Web Tools，见 [第 6 节](#6-首次烧录)）、开发期进入下载模式再烧录
 - **日志**：设备串口日志实时查看
 - **关于**：项目与协议信息
 
@@ -226,6 +245,7 @@ npm run preview
 - **串口只能发不能收**：TinyUSB CDC 要求主机拉高 DTR（Rust `serialport` 调 `write_data_terminal_ready(true)`，pyserial 默认已拉高）；枚举时优先匹配 USB VID `0x303A`。
 - **烧录后无法启动**：确认 Flash 为 `DIO@80MHz`、`board_upload.offset_address = 0x20000`，不要改动 `partitions-16MB.csv`。
 - **浏览器找不到设备**：Web Serial 仅 Chrome / Edge 89+，且需 `https://` 或 `localhost` 环境。
+- **一键烧录失败**：确认浏览器为 Chrome / Edge 桌面版且页面在 `https://` 或 `localhost` 下；若设备已有旧固件，先按住 BOOT 复位进入下载模式；烧录中不要拔线。
 - **OTA 升级失败**：检查固件 URL 可访问、MD5 与文件一致；校验失败不会覆盖原固件。
 
 ***

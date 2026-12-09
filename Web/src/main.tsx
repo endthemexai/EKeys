@@ -2,6 +2,8 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
 import { I18nProvider } from "./i18n/useI18n.tsx";
+// 注册 <esp-web-install-button> 自定义元素（烧录页一键烧录入口）。
+import "esp-web-tools/dist/web/install-button";
 import "./styles/index.css";
 
 /** React 挂载后淡出启动骨架，避免首屏白闪。 */
