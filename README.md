@@ -32,7 +32,7 @@ EKeys 是一块面向桌面 / 平板场景的键盘主控：既可以当普通 H
 
 ![EKeys 实物 · 灯效点亮](Imgs/EKeys%203.jpg)
 
-上图为量产样机实拍：顶部为 428×142 SPI LCD 状态屏（时间、日期、连接状态与 Profile），下方为 3×4 矩阵键区与右上角 EC11 旋钮，键帽可自定义图标；底部 WS2812B 灯带支持单色、彩虹、呼吸等多种灯效。
+上图为实物实拍，键帽轴体按个人喜好搭配：顶部为 428×142 SPI LCD 状态屏（时间、日期、连接状态与 Profile），下方为 3×4 矩阵键区与右上角 EC11 旋钮，键帽可自定义图标；底部 WS2812B 灯带支持单色、彩虹、呼吸等多种灯效。
 
 ***
 
@@ -143,7 +143,7 @@ EKeys/
 
 ### 6.1 方式一：浏览器一键烧录（推荐，无需安装任何工具）
 
-打开 Web 配置台（需 Chrome / Edge 桌面版、`https://` 或 `localhost` 环境；本地运行方式见 [第 7 节](#7-web-配置台)，或直接访问项目发布的线上配置台），切换到「烧录」页：
+打开 Web 配置台烧录页：<https://ekeys.endtheme.cn/#flash>（需 Chrome / Edge 桌面版；也可本地运行配置台，方式见 [第 7 节](#7-web-配置台)），按以下步骤操作：
 
 1. **空白主控板**：按住 BOOT 键再插入 USB 数据线连接电脑，然后松开 BOOT 键，即进入下载模式
 2. 点击「连接并烧录」，在弹出的串口选择框中选择 EKeys 对应的端口
@@ -184,7 +184,7 @@ pio device monitor -b 115200
 
 ## 7. Web 配置台
 
-`Web/` 目录是配套的浏览器端配置台：无需安装桌面 App，用数据线连接键盘后即可在浏览器中完成设备配置。设备通信复用固件的 JSON 行协议（见 [Firmware/desktop-app-protocol.md](Firmware/desktop-app-protocol.md)），通过 **Web Serial API** 直连 USB CDC 串口。
+`Web/` 目录是配套的浏览器端配置台：无需安装桌面 App，用数据线连接键盘后即可在浏览器中完成设备配置。线上地址：<https://ekeys.endtheme.cn>（烧录页直达：<https://ekeys.endtheme.cn/#flash>）。设备通信复用固件的 JSON 行协议（见 [Firmware/desktop-app-protocol.md](Firmware/desktop-app-protocol.md)），通过 **Web Serial API** 直连 USB CDC 串口。
 
 ### 7.1 功能
 

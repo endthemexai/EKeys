@@ -32,7 +32,7 @@ The firmware main flow, LVGL interface, network protocol, and OTA are all functi
 
 ![EKeys device · lighting effects on](Imgs/EKeys%203.jpg)
 
-The photos above show a production sample: the top features a 428×142 SPI LCD status screen (time, date, connection status, and profile), below it a 3×4 matrix key area with an EC11 rotary encoder at the top right, and customizable keycap icons; the bottom WS2812B strip supports mono, rainbow, breathing, and other lighting effects.
+The photos above show the actual device; keycaps and switches are matched to personal preference: the top features a 428×142 SPI LCD status screen (time, date, connection status, and profile), below it a 3×4 matrix key area with an EC11 rotary encoder at the top right, and customizable keycap icons; the bottom WS2812B strip supports mono, rainbow, breathing, and other lighting effects.
 
 ***
 
@@ -143,7 +143,7 @@ EKeys/
 
 ### 6.1 Method 1: One-click flash in the browser (recommended, no tools to install)
 
-Open the Web configurator (desktop Chrome / Edge required, over `https://` or `localhost`; for local development see [Section 7](#7-web-configurator), or use the published online configurator) and switch to the "Flash" tab:
+Open the Flash tab of the Web configurator: <https://ekeys.endtheme.cn/#flash> (desktop Chrome / Edge required; the configurator can also run locally — see [Section 7](#7-web-configurator)), then follow these steps:
 
 1. **Blank board**: hold the BOOT key, plug in the USB data cable, then release BOOT — the board enters download mode
 2. Click "Connect & flash" and pick the EKeys serial port in the dialog
@@ -184,7 +184,7 @@ pio device monitor -b 115200
 
 ## 7. Web Configurator
 
-The `Web/` directory contains the browser-based configurator: no desktop app needed — connect the keyboard with a data cable and configure the device right from your browser. Device communication reuses the firmware's line-delimited JSON protocol (see [Firmware/desktop-app-protocol.md](Firmware/desktop-app-protocol.md)), connecting directly to the USB CDC serial port via the **Web Serial API**.
+The `Web/` directory contains the browser-based configurator: no desktop app needed — connect the keyboard with a data cable and configure the device right from your browser. Online: <https://ekeys.endtheme.cn> (direct link to the Flash tab: <https://ekeys.endtheme.cn/#flash>). Device communication reuses the firmware's line-delimited JSON protocol (see [Firmware/desktop-app-protocol.md](Firmware/desktop-app-protocol.md)), connecting directly to the USB CDC serial port via the **Web Serial API**.
 
 ### 7.1 Features
 
