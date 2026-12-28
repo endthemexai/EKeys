@@ -13,6 +13,7 @@
 
 // 配置层接口与 DeviceSettings
 #include "config/Configuration.h"
+#include "ui/ui_home_theme.h"
 
 namespace ekeys
 {
@@ -218,6 +219,21 @@ namespace ekeys
         }
 
         /* ---- 屏幕（亮度下限 5，FEATURE_DOC §6） ---- */
+        if (!cfg["tft_theme"].isNull()) {
+            int v = cfg["tft_theme"].as<int>();
+            if (v >= UI_HOME_THEME_MIN && v <= UI_HOME_THEME_MAX) {
+                if (s.tft_theme != v) {
+                    LOG_INFO("CFG_SET", "tft_theme: %u -> %d", s.tft_theme, v);
+                    s.tft_theme = static_cast<uint8_t>(v);
+                    result.any_changed = true;
+                    if (n_int < kMaxIntChanges) {
+                        int_changes[n_int++] = {"tft_theme", v};
+                    }
+                }
+            } else {
+                LOG_WARNING("CFG_SET", "tft_theme %d out of range, ignored", v);
+            }
+        }
         if (!cfg["tft_brightness"].isNull()) {
             int v = cfg["tft_brightness"].as<int>();
             if (v < 5) {

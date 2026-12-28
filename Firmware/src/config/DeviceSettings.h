@@ -37,6 +37,7 @@ namespace ekeys
         uint8_t rgb_speed;
 
         /* 屏幕 */
+        uint8_t tft_theme; /* 主页主题：1=经典翻页（默认），2=暗夜玻璃 */
         uint8_t tft_brightness;
 
         /* 音频 */

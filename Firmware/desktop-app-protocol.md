@@ -403,6 +403,7 @@ App 解析时应先按 `cmd` 分流，再决定读取顶层字段还是 `data` �
     "rgb_click_mode": 0,
     "rgb_brightness": 80,
     "rgb_speed": 1,
+    "tft_theme": 1,
     "tft_brightness": 75,
     "device_volume": 60,
     "audio_enable": 1,
@@ -429,6 +430,7 @@ App 解析时应先按 `cmd` 分流，再决定读取顶层字段还是 `data` �
 | `rgb_click_mode`                 | int    | 点击高亮模式：`0` 关闭、`1` 单色、`2` 渐变（当前同单色）       |
 | `rgb_brightness`                 | int    | RGB 亮度百分比，建议 `0~100`                                   |
 | `rgb_speed`                      | int    | 动态灯效变化速度：`0` 慢、`1` 中（默认）、`2` 快（见 §5.2）     |
+| `tft_theme`                      | int    | 主页主题：`1` 经典翻页（默认）、`2` 暗夜玻璃                  |
 | `tft_brightness`                 | int    | 屏幕亮度，范围 `5~100`                                        |
 | `device_volume`                  | int    | 设备音量百分比，建议 `0~100`（内部映射为 0~21 档）             |
 | `audio_enable`                   | int    | 音频总开关：`0` 静音、`1` 允许发声                             |
@@ -513,6 +515,7 @@ App 解析时应先按 `cmd` 分流，再决定读取顶层字段还是 `data` �
 
 主要副作用（[AppContext::applyUiSideEffects](./src/app/AppContext.cpp#L137-L160)）：
 
+- `tft_theme`：立即切换主页布局主题（`1` 经典翻页、`2` 暗夜玻璃）；
 - `tft_brightness`：立即调整屏幕背光；若处于省电空闲态，空闲态逻辑优先；
 - `device_volume` / `audio_enable`：立即调整扬声器音量 / 总静音；
 - `rgb_*`：立即重建 RGB 灯效参数；
@@ -527,6 +530,7 @@ App 解析时应先按 `cmd` 分流，再决定读取顶层字段还是 `data` �
 
 | 字段                               | 当前固件行为                                                   |
 | ---------------------------------- | -------------------------------------------------------------- |
+| `tft_theme`                        | 仅接受 `1~2`，越界忽略该字段（缺键/越界配置按 `1=经典翻页` 加载） |
 | `tft_brightness`                   | 小于 5 钳制为 5，大于 100 钳制为 100                           |
 | `work_mode`                        | 仅接受 `0~1`，越界忽略该字段                                   |
 | `active_keymap_profile`            | 仅接受 `0~7`，越界忽略该字段                                   |

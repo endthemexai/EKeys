@@ -10,6 +10,8 @@
 #include "ui_KeyMappedSecondary.h" /* ui_KeyMappedSecondary_bind_main_screen_summary */
 #include "ui_SettingScreen.h"
 #include "ui_StatusBar.h" /* status_bar_set_working_mode */
+#include "ui_DarkGlassHome.h"
+#include "ui_home_theme.h"
 #include <stdint.h>
 
 lv_obj_t *ui_MainScreen = NULL;
@@ -17,6 +19,8 @@ lv_obj_t *ui_ButtonLeft1 = NULL;
 lv_obj_t *ui_ButtonRight1 = NULL;
 lv_obj_t *ui_ButtonEnter1 = NULL;
 lv_obj_t *ui_ButtonExit1 = NULL;
+static lv_obj_t *s_classic_root = NULL; /* 经典主题布局容器（与暗夜玻璃并存，显隐切换） */
+static uint8_t s_main_theme = UI_HOME_THEME_DEFAULT;
 static lv_obj_t *s_ui_MainScreenProfileIconLabel = NULL;
 static lv_obj_t *s_ui_MainScreenProfileIconImage = NULL;
 static lv_obj_t *s_ui_MainScreenProfileName = NULL;
@@ -138,12 +142,22 @@ void ui_MainScreen_screen_init(void)
     lv_obj_set_style_bg_color(ui_ButtonExit1, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_bg_opa(ui_ButtonExit1, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
 
+    /* ---------- 经典主题布局容器（透明全屏底板，坐标与原主屏一致） ---------- */
+    s_classic_root = lv_obj_create(ui_MainScreen);
+    lv_obj_remove_style_all(s_classic_root);
+    lv_obj_clear_flag(s_classic_root, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_set_pos(s_classic_root, 0, 0);
+    lv_obj_set_size(s_classic_root, LV_HOR_RES, LV_VER_RES);
+    lv_obj_set_style_bg_opa(s_classic_root, LV_OPA_TRANSP, 0);
+    lv_obj_set_style_border_width(s_classic_root, 0, 0);
+    lv_obj_set_style_pad_all(s_classic_root, 0, 0);
+
     /* ---------- 中部：翻页时钟（HH:MM 大卡片 + 秒小卡片，见 ui_FlipClock.c） ---------- */
-    ui_FlipClock_create(ui_MainScreen);
+    ui_FlipClock_create(s_classic_root);
 
     /* ---------- 底部：分隔线 + 图标/日期星期/键盘配置（单行，y 103~142） ---------- */
     {
-        lv_obj_t *divider = lv_obj_create(ui_MainScreen);
+        lv_obj_t *divider = lv_obj_create(s_classic_root);
         lv_obj_remove_style_all(divider);
         lv_obj_set_pos(divider, 10, 103);
         lv_obj_set_size(divider, 408, 1);
@@ -151,7 +165,7 @@ void ui_MainScreen_screen_init(void)
         lv_obj_set_style_bg_opa(divider, LV_OPA_COVER, 0);
     }
 
-    ui_LabelData = lv_label_create(ui_MainScreen);
+    ui_LabelData = lv_label_create(s_classic_root);
     lv_obj_set_width(ui_LabelData, LV_SIZE_CONTENT);  /// 1
     lv_obj_set_height(ui_LabelData, LV_SIZE_CONTENT); /// 1
     lv_obj_align(ui_LabelData, LV_ALIGN_TOP_MID, -10, 112);
@@ -160,7 +174,7 @@ void ui_MainScreen_screen_init(void)
     lv_obj_set_style_text_opa(ui_LabelData, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_font(ui_LabelData, &ui_font_FontCKJGT16, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_LabelWeek = lv_label_create(ui_MainScreen);
+    ui_LabelWeek = lv_label_create(s_classic_root);
     lv_obj_set_width(ui_LabelWeek, LV_SIZE_CONTENT);  /// 1
     lv_obj_set_height(ui_LabelWeek, LV_SIZE_CONTENT); /// 1
     /* 星期紧跟日期右侧（日期文本宽度变化时相对关系保持），同字号同色 */
@@ -172,7 +186,7 @@ void ui_MainScreen_screen_init(void)
 
     /* 工作模式图标已移入状态栏（ui_StatusBar.c），见 status_bar_set_working_mode */
 
-    s_ui_MainScreenProfileIconLabel = lv_label_create(ui_MainScreen);
+    s_ui_MainScreenProfileIconLabel = lv_label_create(s_classic_root);
     lv_obj_set_width(s_ui_MainScreenProfileIconLabel, LV_SIZE_CONTENT);  /// 1
     lv_obj_set_height(s_ui_MainScreenProfileIconLabel, LV_SIZE_CONTENT); /// 1
     lv_obj_align(s_ui_MainScreenProfileIconLabel, LV_ALIGN_TOP_LEFT, 300, 110);
@@ -181,7 +195,7 @@ void ui_MainScreen_screen_init(void)
     lv_obj_set_style_text_opa(s_ui_MainScreenProfileIconLabel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_font(s_ui_MainScreenProfileIconLabel, &lv_font_montserrat_18, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    s_ui_MainScreenProfileIconImage = lv_img_create(ui_MainScreen);
+    s_ui_MainScreenProfileIconImage = lv_img_create(s_classic_root);
     lv_obj_set_size(s_ui_MainScreenProfileIconImage, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
     lv_img_set_size_mode(s_ui_MainScreenProfileIconImage, LV_IMG_SIZE_MODE_REAL);
     lv_img_set_zoom(s_ui_MainScreenProfileIconImage, 100); /* 原始 48px 图标缩到 ~19px 适配底栏行高 */
@@ -189,7 +203,7 @@ void ui_MainScreen_screen_init(void)
     lv_obj_add_flag(s_ui_MainScreenProfileIconImage, LV_OBJ_FLAG_HIDDEN);
     lv_obj_clear_flag(s_ui_MainScreenProfileIconImage, LV_OBJ_FLAG_SCROLLABLE);
 
-    s_ui_MainScreenProfileName = lv_label_create(ui_MainScreen);
+    s_ui_MainScreenProfileName = lv_label_create(s_classic_root);
     lv_obj_set_width(s_ui_MainScreenProfileName, 98);
     lv_obj_set_height(s_ui_MainScreenProfileName, LV_SIZE_CONTENT); /// 1
     lv_obj_align(s_ui_MainScreenProfileName, LV_ALIGN_TOP_RIGHT, -8, 110);
@@ -208,6 +222,11 @@ void ui_MainScreen_screen_init(void)
                                                    s_ui_MainScreenProfileIconImage,
                                                    s_ui_MainScreenProfileName);
 
+    /* ---------- 暗夜玻璃主题布局容器（与经典布局并存，按 s_main_theme 显隐） ---------- */
+    ui_DarkGlassHome_create(ui_MainScreen);
+    ui_KeyMappedSecondary_bind_main_screen_profile_mirror(ui_DarkGlassHome_profile_name_label());
+    ui_MainScreen_set_theme(s_main_theme);
+
     lv_obj_add_event_cb(ui_ButtonLeft1, ui_event_ButtonLeft1, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_ButtonRight1, ui_event_ButtonRight1, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_MainScreen, ui_event_MainScreen, LV_EVENT_ALL, NULL);
@@ -221,6 +240,9 @@ void ui_MainScreen_screen_init(void)
  */
 void ui_MainScreen_set_date_week(const char *date, const char *week)
 {
+    /* 暗夜玻璃布局同步刷新（内部空指针保护） */
+    ui_DarkGlassHome_set_date_week(date, week);
+
     if (ui_LabelData == NULL || ui_LabelWeek == NULL)
     {
         return;
@@ -237,14 +259,43 @@ void ui_MainScreen_set_date_week(const char *date, const char *week)
     lv_obj_align_to(ui_LabelWeek, ui_LabelData, LV_ALIGN_OUT_RIGHT_BOTTOM, 6, 0);
 }
 
+void ui_MainScreen_set_theme(int32_t theme)
+{
+    const uint8_t t = ui_home_theme_normalize(theme);
+    s_main_theme = t;
+    const bool glass = (t == UI_HOME_THEME_DARK_GLASS);
+
+    if (s_classic_root != NULL)
+    {
+        if (glass)
+        {
+            lv_obj_add_flag(s_classic_root, LV_OBJ_FLAG_HIDDEN);
+        }
+        else
+        {
+            lv_obj_clear_flag(s_classic_root, LV_OBJ_FLAG_HIDDEN);
+        }
+    }
+    ui_DarkGlassHome_set_visible(glass);
+    ui_StatusBar_set_theme(t);
+}
+
+uint8_t ui_MainScreen_get_theme(void)
+{
+    return s_main_theme;
+}
+
 void ui_MainScreen_screen_destroy(void)
 {
     ui_KeyMappedSecondary_bind_main_screen_summary(NULL, NULL, NULL);
+    ui_KeyMappedSecondary_bind_main_screen_profile_mirror(NULL);
+    ui_DarkGlassHome_destroy();
     ui_FlipClock_destroy();
     if (ui_MainScreen)
         lv_obj_del(ui_MainScreen);
 
     // NULL screen variables
+    s_classic_root = NULL;
     ui_MainScreen = NULL;
     ui_ButtonLeft1 = NULL;
     ui_ButtonRight1 = NULL;

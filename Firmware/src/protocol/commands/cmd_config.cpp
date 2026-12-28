@@ -55,6 +55,7 @@ namespace ekeys::protocol::commands
             cfg["rgb_click_mode"] = snap.rgb_click_mode;
             cfg["rgb_brightness"] = snap.rgb_brightness;
             cfg["rgb_speed"] = snap.rgb_speed;
+            cfg["tft_theme"] = snap.tft_theme;
             cfg["tft_brightness"] = snap.tft_brightness;
             cfg["device_volume"] = snap.device_volume;
             cfg["audio_enable"] = snap.audio_enable;

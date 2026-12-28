@@ -61,6 +61,7 @@ static void keymapped_secondary_apply_applied_marker(void);
 static lv_obj_t *s_keymapped_secondary_main_screen_icon = NULL;
 static lv_obj_t *s_keymapped_secondary_main_screen_icon_image = NULL;
 static lv_obj_t *s_keymapped_secondary_main_screen_profile_name = NULL;
+static lv_obj_t *s_keymapped_secondary_main_screen_profile_mirror = NULL;
 static char s_keymapped_secondary_profile_name[32] = {0}; /* APP 下发名称（UTF-8 中文） */
 static char s_keymapped_secondary_profile_file_name[24] = {0};
 static char s_keymapped_secondary_profile_icon_symbol[8] = {0};
@@ -191,6 +192,10 @@ static void keymapped_secondary_apply_cached_profile(bool sync_main)
     if (sync_main && s_keymapped_secondary_main_screen_profile_name)
     {
         lv_label_set_text(s_keymapped_secondary_main_screen_profile_name, profile_text);
+    }
+    if (sync_main && s_keymapped_secondary_main_screen_profile_mirror)
+    {
+        lv_label_set_text(s_keymapped_secondary_main_screen_profile_mirror, profile_text);
     }
     if (ui_KeyMappedSecondaryFileName)
     {
@@ -348,6 +353,15 @@ void ui_KeyMappedSecondary_bind_main_screen_summary(lv_obj_t *icon_label,
     else
     {
         ui_KeyMappedSecondary_set_profile_icon_source(s_keymapped_secondary_profile_icon_symbol);
+    }
+}
+
+void ui_KeyMappedSecondary_bind_main_screen_profile_mirror(lv_obj_t *profile_name)
+{
+    s_keymapped_secondary_main_screen_profile_mirror = profile_name;
+    if (profile_name != NULL)
+    {
+        keymapped_secondary_apply_cached_profile(true);
     }
 }
 
@@ -998,6 +1012,7 @@ void ui_KeyMappedSecondary_screen_destroy(void)
     ui_KeyMappedSecondaryFileName = NULL;
     ui_KeyMappedSecondaryProfileIndex = NULL;
     s_keymapped_secondary_profile_index_label = NULL;
+    s_keymapped_secondary_main_screen_profile_mirror = NULL;
     ui_KeyMappedSecondaryLastGroup = NULL;
     s_keymapped_secondary_profile_index = 0;
     for (unsigned int i = 0; i < KEYMAP_SECONDARY_KEY_NUM; ++i)

@@ -17,6 +17,9 @@ extern "C"
   extern void ui_MainScreen_screen_init(void);
   extern void ui_MainScreen_screen_destroy(void);
   extern void ui_MainScreen_set_date_week(const char *date, const char *week);
+  /** 设置主页主题（tft_theme：1=经典翻页 2=暗夜玻璃，非法值回落默认） */
+  extern void ui_MainScreen_set_theme(int32_t theme);
+  extern uint8_t ui_MainScreen_get_theme(void);
   extern void ui_event_MainScreen(lv_event_t *e);
   extern lv_obj_t *ui_MainScreen;
   extern void ui_event_ButtonLeft1(lv_event_t *e);

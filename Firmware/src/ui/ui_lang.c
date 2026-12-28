@@ -14,6 +14,7 @@
 #include "ui_PcStatusScreen.h"
 #include "ui_HaScreen.h"
 #include "ui_SettingScreen.h"
+#include "ui_DarkGlassHome.h"
 
 /* 0=中文（默认） 1=English，与 Configuration 默认值一致 */
 static uint8_t s_ui_lang = 0;
@@ -41,4 +42,5 @@ void ui_lang_apply(void)
     ui_PcStatusScreen_apply_language(s_ui_lang);
     ui_HaScreen_apply_language(s_ui_lang);
     ui_SettingScreen_apply_language(s_ui_lang);
+    ui_DarkGlassHome_apply_language(s_ui_lang);
 }

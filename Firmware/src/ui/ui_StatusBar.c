@@ -1,14 +1,24 @@
 #include "ui_StatusBar.h"
 #include "ui_MainScreen.h"
+#include "ui_home_theme.h"
+#include "ui_DarkGlassHome.h"
 
 // 状态栏对象
 static lv_obj_t *status_bar = NULL;
 
-// 状态栏组件（全部位于屏幕底部一行，从左到右：工作模式 → WiFi → 音量 → 电量）
+// 状态栏组件（经典模式位于屏幕底部一行，从左到右：工作模式 → WiFi → 音量 → 电量）
 static lv_obj_t *workmode_icon = NULL;
 static lv_obj_t *volume_icon = NULL;
 static lv_obj_t *wifi_icon = NULL;
 static lv_obj_t *battery_icon = NULL;
+
+/* 缓存最近一次状态：主题切换时同步刷新暗夜玻璃顶栏/指标卡（本工程语音识别已移除） */
+static uint8_t s_sb_theme = UI_HOME_THEME_DEFAULT;
+static int s_sb_work_mode = 0;
+static uint8_t s_sb_volume = 0;
+static uint8_t s_sb_battery = 100;
+static bool s_sb_wifi_enabled = false;
+static bool s_sb_wifi_connected = false;
 
 /*
  * 底部一行图标布局约定：
@@ -92,6 +102,9 @@ void ui_StatusBar_init(void)
     lv_obj_align_to(wifi_icon, workmode_icon, LV_ALIGN_OUT_RIGHT_MID, STATUS_BAR_ICON_GAP, 0);
     lv_obj_align_to(volume_icon, wifi_icon, LV_ALIGN_OUT_RIGHT_MID, STATUS_BAR_ICON_GAP, 0);
     lv_obj_align_to(battery_icon, volume_icon, LV_ALIGN_OUT_RIGHT_MID, STATUS_BAR_ICON_GAP, 0);
+
+    /* 按当前主页主题应用图标显隐与暗夜玻璃顶栏数据 */
+    ui_StatusBar_set_theme(s_sb_theme);
 }
 
 /*
@@ -101,6 +114,9 @@ void ui_StatusBar_init(void)
  */
 void status_bar_set_working_mode(int mode)
 {
+    s_sb_work_mode = mode;
+    ui_DarkGlassHome_set_work_mode(mode);
+
     if (workmode_icon == NULL)
     {
         return;
@@ -144,6 +160,10 @@ void ui_StatusBar_show(bool show)
 void status_bar_set_wifi_status(bool enabled, bool connected, int rssi)
 {
     (void)rssi; // RSSI 仅用于将来扩展图标当前状态档位
+    s_sb_wifi_enabled = enabled;
+    s_sb_wifi_connected = connected;
+    ui_DarkGlassHome_set_wifi(enabled, connected);
+
     if (wifi_icon == NULL)
     {
         return;
@@ -168,6 +188,12 @@ void status_bar_set_wifi_status(bool enabled, bool connected, int rssi)
 // 更新电池电量
 void status_bar_set_battery_level(uint8_t level)
 {
+    s_sb_battery = level;
+    ui_DarkGlassHome_set_battery(level);
+    if (battery_icon == NULL)
+    {
+        return;
+    }
     if (level > 80)
     {
         lv_label_set_text(battery_icon, LV_SYMBOL_BATTERY_FULL);
@@ -201,9 +227,45 @@ void status_bar_set_battery_level(uint8_t level)
     }
 }
 
+void ui_StatusBar_set_theme(int32_t theme)
+{
+    s_sb_theme = ui_home_theme_normalize(theme);
+    const bool classic = (s_sb_theme == UI_HOME_THEME_CLASSIC);
+
+    lv_obj_t *icons[] = {workmode_icon, wifi_icon, volume_icon, battery_icon};
+    for (unsigned i = 0; i < sizeof(icons) / sizeof(icons[0]); ++i)
+    {
+        if (icons[i] == NULL)
+        {
+            continue;
+        }
+        if (classic)
+        {
+            lv_obj_clear_flag(icons[i], LV_OBJ_FLAG_HIDDEN);
+        }
+        else
+        {
+            lv_obj_add_flag(icons[i], LV_OBJ_FLAG_HIDDEN);
+        }
+    }
+
+    /* 确保顶栏组件与缓存数据一致（首次创建或主题切换时兜底同步） */
+    ui_DarkGlassHome_set_work_mode(s_sb_work_mode);
+    ui_DarkGlassHome_set_volume(s_sb_volume);
+    ui_DarkGlassHome_set_battery(s_sb_battery);
+    ui_DarkGlassHome_set_wifi(s_sb_wifi_enabled, s_sb_wifi_connected);
+    ui_DarkGlassHome_set_recording(false);
+}
+
 // 更新音量状态
 void status_bar_set_volume(uint8_t volume)
 {
+    s_sb_volume = volume;
+    ui_DarkGlassHome_set_volume(volume);
+    if (volume_icon == NULL)
+    {
+        return;
+    }
     if (volume == 0)
     {
         lv_label_set_text(volume_icon, LV_SYMBOL_MUTE);

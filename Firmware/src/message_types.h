@@ -160,6 +160,7 @@ namespace ekeys
         out.rgb_speed = s.rgb_speed;
         out.rgb_click_mode = s.rgb_click_mode;
         out.rgb_brightness = s.rgb_brightness;
+        out.tft_theme = s.tft_theme;
         out.tft_brightness = s.tft_brightness;
         out.device_volume = s.device_volume;
         out.power_mode = s.power_mode;

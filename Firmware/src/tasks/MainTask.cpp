@@ -42,6 +42,7 @@
 #include "output/IKeyboard.h"
 #include "protocol/SerialProtocol.h"
 #include "ui/ui_KeyMapped.h"
+#include "ui/ui_home_theme.h"
 #include "utils/keymap_types.h"
 
 namespace ekeys
@@ -885,6 +886,7 @@ namespace ekeys
         s.work_mode = clampInt(s.work_mode, 0, 1);
         s.rgb_brightness = clampInt(s.rgb_brightness, 0, 100);
         s.rgb_speed = clampInt(s.rgb_speed, 0, 2);
+        s.tft_theme = ui_home_theme_normalize(s.tft_theme);
         s.tft_brightness = clampInt(s.tft_brightness, 5, 100);
         s.device_volume = clampInt(s.device_volume, 0, 100);
         s.active_keymap_profile = s.active_keymap_profile >= Configuration::CONFIG_PROFILE_COUNT
@@ -932,6 +934,11 @@ namespace ekeys
             if (d.rgb_speed != static_cast<uint8_t>(s.rgb_speed))
             {
                 d.rgb_speed = static_cast<uint8_t>(s.rgb_speed);
+                changed = true;
+            }
+            if (d.tft_theme != static_cast<uint8_t>(s.tft_theme))
+            {
+                d.tft_theme = static_cast<uint8_t>(s.tft_theme);
                 changed = true;
             }
             if (d.tft_brightness != static_cast<uint8_t>(s.tft_brightness))
@@ -999,6 +1006,7 @@ namespace ekeys
                     {"rgb_click_mode", static_cast<int>(s.rgb_click_mode)},
                     {"rgb_brightness", static_cast<int>(s.rgb_brightness)},
                     {"rgb_speed", static_cast<int>(s.rgb_speed)},
+                    {"tft_theme", static_cast<int>(s.tft_theme)},
                     {"tft_brightness", static_cast<int>(s.tft_brightness)},
                     {"device_volume", static_cast<int>(s.device_volume)},
                     {"power_mode", static_cast<int>(s.power_mode)},

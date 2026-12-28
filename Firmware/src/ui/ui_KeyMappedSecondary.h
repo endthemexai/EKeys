@@ -22,6 +22,8 @@ extern "C"
 	void ui_KeyMappedSecondary_bind_main_screen_summary(lv_obj_t *icon_label,
 																											lv_obj_t *icon_image,
 																											lv_obj_t *profile_name);
+	/* 额外的主屏方案名镜像 label（如暗夜玻璃主页方案名）：随已应用 profile 同步刷新 */
+	void ui_KeyMappedSecondary_bind_main_screen_profile_mirror(lv_obj_t *profile_name);
 	/*
 	 * 设置二级页当前展示的 profile 摘要（图标 / 名称 / 文件名）。
 	 * update_main_summary=false（预览消息）时跳过主屏 summary 的 bind

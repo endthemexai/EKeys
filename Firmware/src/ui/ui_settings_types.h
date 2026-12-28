@@ -26,6 +26,7 @@ extern "C"
         int32_t rgb_speed;
         int32_t rgb_click_mode;
         int32_t rgb_brightness;
+        int32_t tft_theme;
         int32_t tft_brightness;
         int32_t device_volume;
         int32_t power_mode;

@@ -7,6 +7,7 @@
 #include "ui_helpers.h"
 #include "ui_SettingScreen.h"
 #include "ui_StatusBar.h"
+#include "ui_home_theme.h"
 
 #include <stdint.h>
 #include <stdio.h>
@@ -22,6 +23,7 @@ typedef enum
     SETTING_ITEM_RGB_CLICK_MODE,
     SETTING_ITEM_RGB_COLOR,
     SETTING_ITEM_RGB_BRIGHTNESS,
+    SETTING_ITEM_TFT_THEME,
     SETTING_ITEM_TFT_BRIGHTNESS,
     SETTING_ITEM_DEVICE_VOLUME,
     SETTING_ITEM_AUDIO_ENABLE,
@@ -90,6 +92,7 @@ static ui_settings_snapshot_t s_setting_edit = {
     .rgb_speed = 1,
     .rgb_click_mode = 0,
     .rgb_brightness = 80,
+    .tft_theme = 1,
     .tft_brightness = 80,
     .device_volume = 50,
     .audio_enable = false,
@@ -118,6 +121,7 @@ static bool setting_secondary_snapshot_equal(const ui_settings_snapshot_t *left,
            left->rgb_speed == right->rgb_speed &&
            left->rgb_click_mode == right->rgb_click_mode &&
            left->rgb_brightness == right->rgb_brightness &&
+           left->tft_theme == right->tft_theme &&
            left->tft_brightness == right->tft_brightness &&
            left->device_volume == right->device_volume &&
            left->audio_enable == right->audio_enable &&
@@ -242,6 +246,8 @@ static const char *setting_secondary_item_name(setting_item_id_t item)
         return "单色灯光";
     case SETTING_ITEM_RGB_BRIGHTNESS:
         return "灯光亮度";
+    case SETTING_ITEM_TFT_THEME:
+        return "主页主题";
     case SETTING_ITEM_TFT_BRIGHTNESS:
         return "屏幕亮度";
     case SETTING_ITEM_DEVICE_VOLUME:
@@ -347,6 +353,18 @@ static const char *setting_secondary_power_mode_text(int32_t value)
     }
 }
 
+static const char *setting_secondary_tft_theme_text(int32_t value)
+{
+    switch (ui_home_theme_normalize(value))
+    {
+    case UI_HOME_THEME_DARK_GLASS:
+        return "暗夜玻璃";
+    case UI_HOME_THEME_CLASSIC:
+    default:
+        return "经典翻页";
+    }
+}
+
 static void setting_secondary_value_text(setting_item_id_t item, char *buffer, size_t buffer_size)
 {
     if (buffer == NULL || buffer_size == 0)
@@ -376,6 +394,9 @@ static void setting_secondary_value_text(setting_item_id_t item, char *buffer, s
     }
     case SETTING_ITEM_RGB_BRIGHTNESS:
         snprintf(buffer, buffer_size, "%ld%%", (long)s_setting_edit.rgb_brightness);
+        break;
+    case SETTING_ITEM_TFT_THEME:
+        snprintf(buffer, buffer_size, "%s", setting_secondary_tft_theme_text(s_setting_edit.tft_theme));
         break;
     case SETTING_ITEM_TFT_BRIGHTNESS:
         snprintf(buffer, buffer_size, "%ld%%", (long)s_setting_edit.tft_brightness);
@@ -574,6 +595,22 @@ static int setting_secondary_adjust_value(setting_item_id_t item, int step)
             return 0;
         }
         s_setting_edit.rgb_brightness = clamped;
+        return 1;
+    }
+    case SETTING_ITEM_TFT_THEME:
+    {
+        /* 循环切换已注册主题（当前 1=经典翻页 / 2=暗夜玻璃），旋钮正反旋均可切换 */
+        const int32_t cur = ui_home_theme_normalize(s_setting_edit.tft_theme);
+        int32_t next = cur + step;
+        if (next < UI_HOME_THEME_MIN)
+        {
+            next = UI_HOME_THEME_MAX;
+        }
+        else if (next > UI_HOME_THEME_MAX)
+        {
+            next = UI_HOME_THEME_MIN;
+        }
+        s_setting_edit.tft_theme = next;
         return 1;
     }
     case SETTING_ITEM_TFT_BRIGHTNESS:

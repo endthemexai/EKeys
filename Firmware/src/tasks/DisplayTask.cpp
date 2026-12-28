@@ -43,6 +43,7 @@
 #include "ui/ui_KeyMapped.h"
 #include "ui/ui_lang.h"
 #include "ui/ui_KeyMappedSecondary.h"
+#include "ui/ui_DarkGlassHome.h"
 #include "ui/ui_MainScreen.h"
 #include "ui/ui_MusicScreen.h"
 #include "ui/ui_MusicScreenSecondary.h"
@@ -267,8 +268,9 @@ namespace ekeys
         {
         case DisplayMessageType::TimeUpdate:
         {
-            /* "HH:MM:SS" → 主屏翻页时钟（HH:MM 大卡片 + SS 小卡片 + 冒号闪烁） */
+            /* "HH:MM:SS" → 经典翻页钟 / 暗夜玻璃时钟卡 */
             ui_FlipClock_update(msg.time_text);
+            ui_DarkGlassHome_set_time(msg.time_text);
 
             /* PC 状态二级页 TIME 槽位复用同一本地时间源（二级屏未创建时 setter 内部跳过） */
             ui_PcStatusScreen_set_time(msg.time_text);
@@ -406,6 +408,9 @@ namespace ekeys
         /* 标题等 UI 文本按系统语言刷新（0=中文 1=English，默认中文）。
          * 开机快照与运行时变更都走这里，ui_init 之后调用时屏幕已存在。 */
         ui_lang_set(s.ui_lang);
+
+        /* 主页主题（tft_theme：1=经典翻页 2=暗夜玻璃），开机快照与运行时切换统一走这里 */
+        ui_MainScreen_set_theme(s.tft_theme);
 
         /*
          * 背光即时生效：

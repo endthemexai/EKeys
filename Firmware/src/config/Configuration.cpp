@@ -14,6 +14,7 @@
 #include <lvgl.h> // LV_SYMBOL_*
 
 #include "logging/LogManager.h"
+#include "ui/ui_home_theme.h"
 #include "protocol/DeviceIdentity.h"
 #include "services/ConfigStore.h"
 #include "services/KeymapRepository.h"
@@ -220,6 +221,12 @@ namespace ekeys
             settings_.rgb_speed = 1;
         }
 
+        settings_.tft_theme =
+            static_cast<uint8_t>(ini.GetLongValue("display", "tft_theme", UI_HOME_THEME_DEFAULT));
+        if (settings_.tft_theme < UI_HOME_THEME_MIN || settings_.tft_theme > UI_HOME_THEME_MAX)
+        {
+            settings_.tft_theme = UI_HOME_THEME_DEFAULT;
+        }
         settings_.tft_brightness =
             static_cast<uint8_t>(ini.GetLongValue("display", "tft_brightness", 80));
 
