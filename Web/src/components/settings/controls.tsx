@@ -24,6 +24,7 @@ const FIELD_LABEL_KEYS: Partial<Record<SettingsField, string>> = {
   rgb_click_mode: "settings.field.rgbClickMode",
   rgb_brightness: "settings.field.rgbBrightness",
   rgb_speed: "settings.field.rgbSpeed",
+  tft_theme: "settings.field.tftTheme",
   tft_brightness: "settings.field.tftBrightness",
   device_volume: "settings.field.deviceVolume",
   audio_enable: "settings.field.audioEnable",

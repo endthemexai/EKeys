@@ -15,6 +15,8 @@ export interface DeviceSettings {
   rgb_click_mode: number;
   rgb_brightness: number;
   rgb_speed: number;
+  /** 主页主题：1=经典翻页（默认）、2=暗夜玻璃。 */
+  tft_theme: number;
   tft_brightness: number;
   device_volume: number;
   audio_enable: number;
@@ -47,6 +49,7 @@ export const WRITABLE_FIELDS: SettingsField[] = [
   "rgb_click_mode",
   "rgb_brightness",
   "rgb_speed",
+  "tft_theme",
   "tft_brightness",
   "device_volume",
   "audio_enable",
@@ -105,6 +108,10 @@ export const RGB_SPEEDS = [0, 1, 2] as const;
 /** work_mode：0 USB、1 BLE。 */
 export const WORK_MODES = [0, 1] as const;
 
+/** tft_theme：1 经典翻页、2 暗夜玻璃。 */
+export const HOME_THEMES = [1, 2] as const;
+export const DEFAULT_HOME_THEME = 1;
+
 const DEFAULTS: DeviceSettings = {
   wifi_switch: 0,
   connect_host: 0,
@@ -116,6 +123,7 @@ const DEFAULTS: DeviceSettings = {
   rgb_click_mode: 0,
   rgb_brightness: 80,
   rgb_speed: 1,
+  tft_theme: DEFAULT_HOME_THEME,
   tft_brightness: 75,
   device_volume: 60,
   audio_enable: 1,
@@ -125,6 +133,13 @@ const DEFAULTS: DeviceSettings = {
   active_profile_name: "",
   active_profile_has_custom_icon: false,
 };
+
+/** 非法主题 ID 回落默认主题（与固件归一规则一致）。 */
+function normalizeHomeTheme(value: number): number {
+  return (HOME_THEMES as readonly number[]).includes(value)
+    ? value
+    : DEFAULT_HOME_THEME;
+}
 
 /** 把 0x07 / 0x87 的 data 归一化为完整快照。 */
 export function normalizeConfig(raw: unknown): DeviceSettings | null {
@@ -144,6 +159,7 @@ export function normalizeConfig(raw: unknown): DeviceSettings | null {
     rgb_click_mode: asNumber(obj.rgb_click_mode, DEFAULTS.rgb_click_mode),
     rgb_brightness: asNumber(obj.rgb_brightness, DEFAULTS.rgb_brightness),
     rgb_speed: asNumber(obj.rgb_speed, DEFAULTS.rgb_speed),
+    tft_theme: normalizeHomeTheme(asNumber(obj.tft_theme, DEFAULTS.tft_theme)),
     tft_brightness: asNumber(obj.tft_brightness, DEFAULTS.tft_brightness),
     device_volume: asNumber(obj.device_volume, DEFAULTS.device_volume),
     audio_enable: asNumber(obj.audio_enable, DEFAULTS.audio_enable),
@@ -216,6 +232,9 @@ export function sanitizeForWrite(
   }
   if (out.wifi_password !== undefined) {
     out.wifi_password = truncateUtf8(out.wifi_password, LIMITS.passwordBytes);
+  }
+  if (out.tft_theme !== undefined) {
+    out.tft_theme = normalizeHomeTheme(out.tft_theme);
   }
   if (out.tft_brightness !== undefined) {
     out.tft_brightness = Math.min(

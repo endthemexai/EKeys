@@ -17,6 +17,7 @@ import {
   dirtyFieldLabels,
 } from "../components/settings/controls";
 import {
+  HOME_THEMES,
   LIMITS,
   WORK_MODES,
   WRITABLE_FIELDS,
@@ -244,6 +245,16 @@ export function SettingsPanel({ device }: { device: EKeysDevice }) {
               <h2 className="settings-card__title">
                 {t("settings.display.title")}
               </h2>
+              <SelectRow
+                label={t("settings.homeTheme")}
+                value={draft.tft_theme}
+                options={HOME_THEMES.map((v) => ({
+                  value: v as number,
+                  label: t(`settings.homeTheme.${v}`),
+                }))}
+                hint={t("settings.homeTheme.hint")}
+                onChange={(v) => update("tft_theme", v)}
+              />
               <SliderRow
                 label={t("settings.tftBrightness")}
                 value={draft.tft_brightness}
