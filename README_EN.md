@@ -36,6 +36,18 @@ The firmware main flow, LVGL interface, network protocol, and OTA are all functi
 
 The photos above show the actual device; keycaps and switches are matched to personal preference: the top features a 428×142 SPI LCD status screen (time, date, connection status, and profile), below it a 3×4 matrix key area with an EC11 rotary encoder at the top right, and customizable keycap icons; the bottom WS2812B strip supports mono, rainbow, breathing, and other lighting effects.
 
+### 1.2 Home Screen Themes
+
+The home screen offers two layout themes, switchable on the device or from the Web configurator / desktop app via `tft_theme`:
+
+**Classic Flip (default)**: a flip-clock style clock as the main visual, with a bottom status bar showing connectivity, date/weekday, and the active profile.
+
+![EKeys home screen · Classic Flip](Imgs/theme1.png)
+
+**Dark Glass**: a card layout with time and date on the left, active profile, work mode, device volume, and voice recognition status on the right, and a status bar on top.
+
+![EKeys home screen · Dark Glass](Imgs/theme2.png)
+
 ***
 
 ## 2. Hardware Specifications
