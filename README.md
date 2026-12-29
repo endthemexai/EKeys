@@ -1,6 +1,6 @@
 # EKeys
 
-> 仓库地址：<https://github.com/endthemexai/EKeys> ｜ Gitee 镜像：<https://gitee.com/EndTheme/EKeys>
+> 仓库地址：<https://github.com/endthemexai/EKeys> ｜ Gitee 镜像：<https://gitee.com/EndTheme/EKeys> ｜ 硬件开源工程（立创开源广场）：<https://oshwhub.com/team_qxsphisn/project_odosauou>
 >
 > **简体中文** | [English](README_EN.md)
 
@@ -63,6 +63,8 @@ EKeys 是一块面向桌面 / 平板场景的键盘主控：既可以当普通 H
 | 触屏   | **无**（UI 仅由旋钮 + 矩阵键操作，触屏按钮为预留扩展）                   |
 
 引脚定义见 [Firmware/PINOUT.md](Firmware/PINOUT.md)。
+
+原理图、PCB、BOM 与外壳等硬件工程已在立创开源广场开源：<https://oshwhub.com/team_qxsphisn/project_odosauou>。3D 打印外壳模型见 MakerWorld：<https://makerworld.com.cn/zh/models/3586921-kai-yuan-ekeys-diyxiao-jian-pan>。
 
 ***
 

@@ -1,6 +1,6 @@
 # EKeys
 
-> Repository: <https://github.com/endthemexai/EKeys> ｜ Gitee mirror: <https://gitee.com/EndTheme/EKeys>
+> Repository: <https://github.com/endthemexai/EKeys> ｜ Gitee mirror: <https://gitee.com/EndTheme/EKeys> ｜ Hardware project (OSHWHub): <https://oshwhub.com/team_qxsphisn/project_odosauou>
 >
 > [简体中文](README.md) | **English**
 
@@ -63,6 +63,8 @@ The home screen offers two layout themes, switchable on the device or from the W
 | Touchscreen | **None** (UI is operated via the encoder + matrix keys; touch buttons are reserved for future expansion) |
 
 See [Firmware/PINOUT.md](Firmware/PINOUT.md) for pin definitions.
+
+Schematics, PCB, BOM, and enclosure hardware files are open-sourced on OSHWHub (立创开源广场): <https://oshwhub.com/team_qxsphisn/project_odosauou>. The 3D-printable enclosure model is available on MakerWorld: <https://makerworld.com.cn/zh/models/3586921-kai-yuan-ekeys-diyxiao-jian-pan>.
 
 ***
 
