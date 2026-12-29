@@ -29,7 +29,6 @@
 #include <ArduinoJson.h>
 #include <string.h>
 
-#include <initializer_list>
 #include <utility>
 
 #include "../../app/AppContext.h"
@@ -398,21 +397,22 @@ namespace ekeys::protocol::commands
             if (fk1_present || fk2_present)
             {
                 /* 单次 config.ini 读/写覆盖全部出现的 fun_key（批量接口）；
-                 * saveSetting 内部自行加锁，不能放进 mutator */
-                std::initializer_list<std::pair<const char *, int>> fk_kvs;
-                if (fk1_present && fk2_present)
+                 * saveSetting 内部自行加锁，不能放进 mutator。
+                 * 必须用局部数组：initializer_list 变量的底层数组是临时
+                 * 对象，赋值语句结束后即析构；中间又隔着 saveKeyMappings
+                 * 调用，后续 saveSettings 读到的是已被栈帧覆盖的悬垂内存，
+                 * 导致 fun_key 落盘失败、重启后丢失。 */
+                std::pair<const char *, int> fk_kvs[2];
+                size_t fk_count = 0;
+                if (fk1_present)
                 {
-                    fk_kvs = {{"fun_key1", fk1}, {"fun_key2", fk2}};
+                    fk_kvs[fk_count++] = {"fun_key1", fk1};
                 }
-                else if (fk1_present)
+                if (fk2_present)
                 {
-                    fk_kvs = {{"fun_key1", fk1}};
+                    fk_kvs[fk_count++] = {"fun_key2", fk2};
                 }
-                else
-                {
-                    fk_kvs = {{"fun_key2", fk2}};
-                }
-                if (!config.saveSettings(fk_kvs))
+                if (!config.saveSettings(fk_kvs, fk_count))
                 {
                     LOG_ERROR("KEYMAP", "persist fun_key failed");
                 }
