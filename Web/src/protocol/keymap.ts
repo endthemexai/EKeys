@@ -451,11 +451,18 @@ export function buildKeymapPayload(
   const changed = pDraft.keys.filter(
     (entry, index) => !keyEntriesEqual(entry, pBase.keys[index]),
   );
+  const funChanged =
+    draft.funKey1 !== base.funKey1 || draft.funKey2 !== base.funKey2;
   const data: Record<string, unknown> = {};
   if (draft.funKey1 !== base.funKey1) data.fun_key1 = draft.funKey1;
   if (draft.funKey2 !== base.funKey2) data.fun_key2 = draft.funKey2;
   if (changed.length > 0) {
     data.keymap = changed.map((entry) => ({ ...entry }));
+  } else if (funChanged) {
+    // 固件 0x06 要求必须携带非空 keymap 数组（否则返回
+    // "missing 'keymap' array" 整帧拒绝）；仅修改 FUN 角色时附带一条
+    // 未变更的键位（值与设备现值一致，不会改动键位映射）。
+    data.keymap = [{ ...pDraft.keys[0] }];
   }
   return Object.keys(data).length > 0 ? data : null;
 }

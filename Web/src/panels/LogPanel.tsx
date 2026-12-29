@@ -1,16 +1,33 @@
 /**
  * LogPanel — 会话日志（TX / RX / 固件 / 应用）过滤、搜索与自动滚动。
+ *
+ * 长日志默认按 PREVIEW_CHARS 截断展示，点击「全文」在弹窗中查看完整内容
+ * 并支持一键复制（日志缓冲存的是完整原始文本，不在采集阶段截断）。
  */
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { createPortal } from "react-dom";
 import { useI18n } from "../i18n/useI18n.tsx";
-import type { EKeysDevice } from "../hooks/useEKeysDevice";
-import type { LogChannel, LogLevel } from "../hooks/useDeviceLog";
+import {
+  clearLog,
+  useDeviceLogEntries,
+  type LogChannel,
+  type LogEntry,
+  type LogLevel,
+} from "../hooks/useDeviceLog";
 import { PanelHead } from "../components/settings/controls";
 
 const CHANNELS: LogChannel[] = ["tx", "rx", "firmware", "app"];
 const LEVELS: LogLevel[] = ["info", "warn", "error"];
 const MAX_VISIBLE = 500;
+const PREVIEW_CHARS = 240;
 
 function formatTime(ts: number): string {
   const d = new Date(ts);
@@ -18,9 +35,127 @@ function formatTime(ts: number): string {
   return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}.${pad(d.getMilliseconds(), 3)}`;
 }
 
-export function LogPanel({ device }: { device: EKeysDevice }) {
+/** 单条日志完整内容弹窗：可滚动查看全文 + 复制。 */
+function LogDetailDialog({
+  entry,
+  onClose,
+}: {
+  entry: LogEntry;
+  onClose: () => void;
+}) {
   const { t } = useI18n();
-  const { entries, clear } = device.log;
+  const [copied, setCopied] = useState(false);
+  const closeRef = useRef<HTMLButtonElement | null>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  useEffect(() => {
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeRef.current?.focus();
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        onCloseRef.current();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, []);
+
+  const copy = () => {
+    if (!navigator.clipboard) return;
+    navigator.clipboard
+      .writeText(entry.text)
+      .then(() => setCopied(true))
+      .catch(() => setCopied(false));
+  };
+
+  return createPortal(
+    <div
+      className="modal"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div
+        className="modal__panel log-detail__panel"
+        role="dialog"
+        aria-modal="true"
+        aria-label={t("log.detail.title")}
+      >
+        <h2 className="modal__title">{t("log.detail.title")}</h2>
+        <div className="log-detail__meta mono">
+          <span>{formatTime(entry.ts)}</span>
+          <span>{t(`log.channel.${entry.channel}`)}</span>
+          <span>{entry.level}</span>
+          <span>
+            {t("log.detail.chars").replace("{count}", String(entry.text.length))}
+          </span>
+        </div>
+        <pre className="log-detail__text mono">{entry.text}</pre>
+        <div className="modal__actions">
+          <button type="button" className="btn btn--ghost" onClick={copy}>
+            {copied ? t("log.detail.copied") : t("log.detail.copy")}
+          </button>
+          <button
+            ref={closeRef}
+            type="button"
+            className="btn btn--primary"
+            onClick={onClose}
+          >
+            {t("common.close")}
+          </button>
+        </div>
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+/** 单行日志：memo 化，日志刷新时仅新增行渲染。 */
+const LogRow = memo(function LogRow({
+  entry,
+  onView,
+}: {
+  entry: LogEntry;
+  onView: (entry: LogEntry) => void;
+}) {
+  const { t } = useI18n();
+  const long = entry.text.length > PREVIEW_CHARS;
+  return (
+    <div
+      className={`log-row log-row--${entry.channel} log-row--${entry.level}`}
+    >
+      <span className="log-row__time mono">{formatTime(entry.ts)}</span>
+      <span className="log-row__channel">
+        {t(`log.channel.${entry.channel}`)}
+      </span>
+      <span className="log-row__level">{entry.level}</span>
+      <span className="log-row__main">
+        <span className="log-row__text mono">
+          {long ? `${entry.text.slice(0, PREVIEW_CHARS)}…` : entry.text}
+        </span>
+        {long && (
+          <button
+            type="button"
+            className="log-row__more"
+            onClick={() => onView(entry)}
+          >
+            {t("log.viewFull")}
+          </button>
+        )}
+      </span>
+    </div>
+  );
+});
+
+export function LogPanel() {
+  const { t } = useI18n();
+  const entries = useDeviceLogEntries();
 
   const [enabled, setEnabled] = useState<Record<LogChannel, boolean>>({
     tx: true,
@@ -31,7 +166,9 @@ export function LogPanel({ device }: { device: EKeysDevice }) {
   const [level, setLevel] = useState<"all" | LogLevel>("all");
   const [query, setQuery] = useState("");
   const [follow, setFollow] = useState(true);
+  const [detail, setDetail] = useState<LogEntry | null>(null);
   const listRef = useRef<HTMLDivElement | null>(null);
+  const openDetail = useCallback((entry: LogEntry) => setDetail(entry), []);
 
   const counts = useMemo(() => {
     const out: Record<LogChannel, number> = {
@@ -129,7 +266,7 @@ export function LogPanel({ device }: { device: EKeysDevice }) {
           <button
             type="button"
             className="btn btn--ghost"
-            onClick={clear}
+            onClick={clearLog}
             disabled={entries.length === 0}
           >
             {t("log.clear")}
@@ -149,25 +286,16 @@ export function LogPanel({ device }: { device: EKeysDevice }) {
             <p className="log-list__empty">{t("log.empty")}</p>
           ) : (
             filtered.map((entry) => (
-              <div
-                key={entry.id}
-                className={`log-row log-row--${entry.channel} log-row--${entry.level}`}
-              >
-                <span className="log-row__time mono">
-                  {formatTime(entry.ts)}
-                </span>
-                <span className="log-row__channel">
-                  {t(`log.channel.${entry.channel}`)}
-                </span>
-                <span className="log-row__level">{entry.level}</span>
-                <span className="log-row__text mono">{entry.text}</span>
-              </div>
+              <LogRow key={entry.id} entry={entry} onView={openDetail} />
             ))
           )}
         </div>
       </div>
       {entries.length > MAX_VISIBLE && (
         <p className="settings-row__hint">{t("log.truncated")}</p>
+      )}
+      {detail && (
+        <LogDetailDialog entry={detail} onClose={() => setDetail(null)} />
       )}
     </section>
   );

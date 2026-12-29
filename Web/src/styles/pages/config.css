@@ -1004,12 +1004,70 @@ ewt-no-port-picked-dialog {
 .log-row--warn .log-row__level { color: var(--warn-fg, #fcd34d); }
 .log-row--error .log-row__level { color: var(--status-err-fg, #f87171); }
 
+.log-row__main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
 .log-row__text {
+  flex: 1;
+  min-width: 0;
   font-size: 12px;
   white-space: pre-wrap;
   word-break: break-word;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.log-row__more {
+  flex: none;
+  padding: 2px 8px;
+  font-size: 10px;
+  font-family: var(--font-sans, system-ui);
+  color: var(--accent-text, #cf2f00);
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--accent, #ff3b00) 35%, transparent);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.log-row__more:hover {
+  background: color-mix(in srgb, var(--accent, #ff3b00) 12%, transparent);
+}
+
+/* 日志详情弹窗：面板定高，正文区域独立滚动 */
+.modal__panel.log-detail__panel {
+  width: min(920px, 100%);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.log-detail__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 11px;
+  color: var(--text-muted, #9aa3b2);
+}
+
+.log-detail__text {
+  margin: 12px 0 0;
+  padding: 12px 14px;
+  min-height: 0;
+  max-height: min(60vh, 520px);
+  overflow: auto;
+  background: var(--surface-2, rgba(255, 255, 255, 0.02));
+  border: 1px solid var(--border-1, rgba(255, 255, 255, 0.08));
+  border-radius: 8px;
+  color: var(--fg, #0a0a0a);
+  font-size: 12px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+  user-select: text;
 }
 
 @media (max-width: 860px) {

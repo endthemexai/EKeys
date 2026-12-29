@@ -53,7 +53,7 @@ import {
   isWebSerialSupported,
   type EKeysSerial,
 } from "./useSerial";
-import { useDeviceLog } from "./useDeviceLog";
+import { pushLog } from "./useDeviceLog";
 
 export type Phase = "idle" | "connecting" | "connected" | "disconnecting";
 
@@ -111,13 +111,6 @@ const HEARTBEAT_INTERVAL_MS = 5000;
 const HEARTBEAT_MAX_MISSES = 3;
 /** OTA 触发后等待设备自动重启的窗口：窗口内失联不判离线。 */
 const OTA_REBOOT_WINDOW_MS = 150000;
-const LOG_LINE_LIMIT = 600;
-
-function truncateForLog(line: string): string {
-  return line.length > LOG_LINE_LIMIT
-    ? `${line.slice(0, LOG_LINE_LIMIT)}… (${line.length} B)`
-    : line;
-}
 
 function parseDeviceInfo(frame: Frame): DeviceInfo | null {
   const obj = asRecord(frame.device_info);
@@ -156,7 +149,6 @@ function currentTimePayload(): { epoch: number; tz: string } {
 
 export function useEKeysDevice() {
   const supported = isWebSerialSupported();
-  const { entries, push: pushLog, clear: clearLog } = useDeviceLog();
 
   const [phase, setPhaseState] = useState<Phase>("idle");
   const [snapshot, setSnapshot] = useState<DeviceSnapshot>(EMPTY_SNAPSHOT);
@@ -235,7 +227,7 @@ export function useEKeysDevice() {
 
   const handleFrame = useCallback(
     (frame: Frame) => {
-      pushLog("rx", "info", truncateForLog(stringifyFrame(frame)));
+      pushLog("rx", "info", stringifyFrame(frame));
       const cmd = frame.cmd;
       const seq = typeof frame.seq === "number" ? frame.seq : 0;
 
@@ -291,7 +283,7 @@ export function useEKeysDevice() {
       }
       const seq = seqRef.current++;
       const line = buildRequest(cmd, seq, data);
-      pushLog("tx", "info", truncateForLog(line));
+      pushLog("tx", "info", line);
       return new Promise<Frame>((resolve, reject) => {
         const timer = window.setTimeout(() => {
           pendingRef.current.delete(seq);
@@ -530,7 +522,9 @@ export function useEKeysDevice() {
     async (profile?: number): Promise<KeymapSnapshot | null> => {
       const data =
         profile === undefined ? undefined : { profile };
-      const frame = await sendCmd(CMD.KEYMAP_GET, data, TIMEOUT.normal);
+      // 0x06 回 ACK 后固件仍在落盘 SPIFFS（约 4s），紧随其后的 0x05 回读
+      // 需放宽超时，否则 3s 超时误判失败导致界面不刷新最新键位/FUN 配置
+      const frame = await sendCmd(CMD.KEYMAP_GET, data, TIMEOUT.keymapWrite);
       return parseKeymapFrame(frame);
     },
     [sendCmd],
@@ -726,7 +720,6 @@ export function useEKeysDevice() {
     snapshot,
     error,
     clearError: () => setError(null),
-    log: { entries, clear: clearLog, push: pushLog },
     connect,
     disconnect,
     refreshAll,

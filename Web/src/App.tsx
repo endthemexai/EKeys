@@ -93,7 +93,7 @@ export default function App({ onMounted }: { onMounted?: () => void }) {
     ) : tab === "flash" ? (
       <FlashPanel device={device} />
     ) : tab === "log" ? (
-      <LogPanel device={device} />
+      <LogPanel />
     ) : (
       <AboutPanel device={device} />
     );

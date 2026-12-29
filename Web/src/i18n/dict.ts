@@ -400,6 +400,11 @@ const zh: Dict = {
   "log.empty": "暂无日志。连接设备后会显示协议帧与固件输出。",
   "log.count": "{count} 条",
   "log.truncated": "仅显示最近 500 条",
+  "log.viewFull": "全文",
+  "log.detail.title": "日志详情",
+  "log.detail.chars": "{count} 字符",
+  "log.detail.copy": "复制全文",
+  "log.detail.copied": "已复制",
 
   /* ---------------- 关于 ---------------- */
   "about.eyebrow": "ABOUT",
@@ -829,6 +834,11 @@ const en: Dict = {
   "log.empty": "No entries yet. Connect a device to see protocol frames and firmware output.",
   "log.count": "{count} entries",
   "log.truncated": "Showing latest 500 entries",
+  "log.viewFull": "Full",
+  "log.detail.title": "Log detail",
+  "log.detail.chars": "{count} chars",
+  "log.detail.copy": "Copy full text",
+  "log.detail.copied": "Copied",
 
   /* ---------------- about ---------------- */
   "about.eyebrow": "ABOUT",
